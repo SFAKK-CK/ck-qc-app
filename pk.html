@@ -367,7 +367,7 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
  * The lot is picked from the PC checks (PC wrote which ORDER each RM lot goes to); the order can be changed here.
  * ===================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbybeQ__NUkoXECXSSgvjz5532HyLaYjtess_2Udrnf8z8XkqeN9YsHDj8GgXN6gy6D5/exec';
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 const HOME_URL = 'index.html';           // main menu (RM app) — same folder on GitHub
 const HAND_KEY = 'ckqc.hand';             // one-time hand-over of the signed-in staff between the pages (same tab)
 const DEMO = API_URL.indexOf('PASTE_') === 0 || /[?&]demo=1/.test(location.search);
@@ -384,6 +384,7 @@ const SIZE_N = 5;
 /* ---------------- words (Thai main · English · Myanmar draft) ---------------- */
 const L = {
   th: {
+    ldSlowBusy: 'server ช้า — กำลังโหลด… รอสักครู่', ldSlow: 'server ตอบช้า — ยังโหลดไม่เสร็จ', bulkSearch: 'ค้นหา BULK — Lot, รหัส SCK, ปลา, ขนาด, ผู้ขาย หรือวันที่ (เช่น 20/11)', bulkHint: 'พิมพ์เพื่อค้นหา ({n} ล็อต BULK ใน {d} วันล่าสุด)', bulkNone: 'ไม่พบ BULK ที่ตรงกับ "{q}"', bulkFound: 'พบ {n} ล็อต',
     pk: 'ตรวจสอบคุณภาพ Packing', pkShort: 'บรรจุ (PK)', branch: 'สาขาสมุทรปราการ', steps: ['ล็อต', 'ตรวจ'],
     welcome: 'ยินดีต้อนรับ', loginSub: 'กรอกรหัสพนักงาน 7 หลัก', loginHint: 'รหัสเดียวกับ QC webpage · ใส่ทุกครั้งที่เปิดแอป', enter: 'เข้าสู่ระบบ', checking: 'กำลังตรวจ…',
     badId: 'ไม่พบรหัสพนักงานนี้', needNet: 'ต้องต่ออินเทอร์เน็ตในการเข้าใช้ครั้งแรกของเครื่องนี้', signOut: 'ออก', outDraft: 'ยังมีการตรวจที่ยังไม่บันทึก — กด ออก อีกครั้งเพื่อทิ้งและออก',
@@ -418,6 +419,7 @@ const L = {
     gmOnly: 'ยกเลิกได้เฉพาะ GM — ให้ GM เข้าสู่ระบบด้วยรหัสของตัวเองเพื่อยกเลิก', g: 'g'
   },
   en: {
+    ldSlowBusy: 'Server is slow — still loading…', ldSlow: 'Server is slow — not loaded yet', bulkSearch: 'Search BULK — lot, SCK code, fish, size, supplier or date (e.g. 20/11)', bulkHint: 'Type to search ({n} BULK lots in the last {d} days)', bulkNone: 'No BULK lot matches "{q}"', bulkFound: '{n} lots found',
     pk: 'Packing quality check', pkShort: 'Packing (PK)', branch: 'Samut Prakan', steps: ['Lot', 'Check'],
     welcome: 'Welcome', loginSub: 'Enter your 7-digit staff ID', loginHint: 'Same ID as the QC webpage · every time the app opens', enter: 'Sign in', checking: 'Checking…',
     badId: 'Staff ID not found', needNet: 'The first sign-in on this phone needs internet', signOut: 'Sign out', outDraft: 'Unsaved check — tap Sign out again to discard it',
@@ -452,6 +454,7 @@ const L = {
     gmOnly: 'Only a GM can cancel — the GM signs in with their own ID', g: 'g'
   },
   my: {
+    ldSlowBusy: 'ဆာဗာ နှေးနေသည် — ဖွင့်နေဆဲ…', ldSlow: 'ဆာဗာ နှေးနေသည် — မဖွင့်ရသေး', bulkSearch: 'BULK ရှာရန် — Lot, SCK, ငါး, အရွယ်, ရက်စွဲ', bulkHint: 'ရှာရန် ရိုက်ပါ ({n} lot · {d} ရက်)', bulkNone: '"{q}" မတွေ့ပါ', bulkFound: '{n} lot တွေ့သည်',
     pk: 'Packing အရည်အသွေး စစ်ဆေး', pkShort: 'PK', branch: 'Samut Prakan', steps: ['Lot', 'စစ်'],
     welcome: 'ကြိုဆိုပါသည်', loginSub: 'ဝန်ထမ်း နံပါတ် ၇ လုံး', loginHint: 'QC webpage နှင့် နံပါတ်တူ · ဖွင့်တိုင်း ထည့်ပါ', enter: 'ဝင်ရန်', checking: 'စစ်နေသည်…',
     badId: 'ဝန်ထမ်းနံပါတ် မတွေ့ပါ', needNet: 'ပထမဆုံး ဝင်ရန် အင်တာနက် လိုသည်', signOut: 'ထွက်', outDraft: 'မသိမ်းရသေး — ထွက်ရန် ထပ်နှိပ်ပါ',
@@ -497,7 +500,11 @@ let lastScreen = null, lastPad = false;
 function load() {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { s = {}; }
-  return Object.assign({ lang: 'th', staff: null, cfg: null, today: null, c: null, lots: null, outbox: [], last: null, reportWarn: null, known: {}, gLast: {} }, s);
+  const o = Object.assign({ lang: 'th', staff: null, cfg: null, today: null, c: null, lots: null, outbox: [], last: null, reportWarn: null, known: {}, gLast: {} }, s);
+  // a lot list saved on another day is never shown (Sal, 5 Dec 2026: a 26 Nov copy showed 64 lots when today's list could not load)
+  const d0 = new Date(), td = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');   // todayStr() is defined further down
+  if (o.lots && o.lots.date !== td) o.lots = null;
+  return o;
 }
 /** came from the main menu in this tab (index.html) → already signed in there; the hand-over is used once */
 function takeHandover() {
@@ -651,7 +658,7 @@ function api(action, params, timeoutMs) {
   }).then((r) => {
     if (!r.ok) throw netErr('HTTP ' + r.status);
     return r.json().catch(() => { throw netErr('bad response'); });
-  }, (e) => { throw netErr(e && e.name === 'AbortError' ? 'timeout' : (e && e.message) || 'network'); })
+  }, (e) => { const x = netErr(e && e.name === 'AbortError' ? 'timeout' : (e && e.message) || 'network'); if (e && e.name === 'AbortError' && navigator.onLine) x.slow = true; throw x; })   // waited too long with internet on = the server is slow, not "no signal" (Sal, 5 Dec 2026)
     .then((j) => { if (!j || j.ok === false) { const e = new Error((j && j.error) || 'error'); e.code = j && j.code; throw e; } return j; })
     .finally(() => timer && clearTimeout(timer));
 }
@@ -712,7 +719,7 @@ function flush() {
     });
   };
   return next().then(() => { flushing = false; refreshToday(true); }, (e) => {
-    flushing = false; if (e && e.net) S.online = false; render();
+    flushing = false; if (e && e.net && !e.slow) S.online = false; render();
     clearTimeout(retryTimer); retryTimer = setTimeout(flush, 20000);
   });
 }
@@ -721,9 +728,9 @@ function refreshToday(force) {
   if (!S.staff || (!force && Date.now() - todayAt < 30000)) return;
   todayAt = Date.now();
   ldSet('today', { busy: true, err: '' }); render();
-  api('pkToday', { staffId: S.staff.id, date: todayStr() }).then((j) => {
+  api('pkToday', { staffId: S.staff.id, date: todayStr() }, 60000).then((j) => {
     S.today = { date: todayStr(), checks: j.checks, totals: j.totals }; S.online = true; ldSet('today', { busy: false, at: Date.now(), err: '' }); persist(); render();
-  }, (e) => { if (e.net) S.online = false; ldSet('today', { busy: false, err: e.net ? 'net' : (e.message || 'error') }); render(); });
+  }, (e) => { if (e.net && !e.slow) S.online = false; ldSet('today', { busy: false, err: e.slow ? 'slow' : e.net ? 'net' : (e.message || 'error') }); render(); });
 }
 let cfgAt = 0;
 /** ↻ asks the server for fresh lists (it normally answers from a 10-minute copy) — used once after a hard refresh */
@@ -732,18 +739,23 @@ function refreshConfig(force) {
   if (!S.staff || (!force && Date.now() - cfgAt < 5000)) return;
   cfgAt = Date.now();
   api('getConfig', { staffId: S.staff.id, fresh: wantFresh() }).then((j) => { S.cfg = j; S.online = true; persist(); render(); },
-    (e) => { if (e.code === 'STAFF') { signOut(); toast(t().badId); return; } if (e.net) S.online = false; render(); });
+    (e) => { if (e.code === 'STAFF') { signOut(); toast(t().badId); return; } if (e.net && !e.slow) S.online = false; render(); });
 }
 /* ---- load status (Sal, 4 Dec 2026): "I need to know when it's loading and when it's complete" ----
  * ldSet(key, state) records a list's state; loadBar(key) draws it: ⏳ loading · ✓ complete (time) · ✕ failed — tap to retry · no signal.
  * Every status bar can be tapped to load again. */
 S.ld = S.ld || {};
-function ldSet(key, o) { S.ld[key] = Object.assign(S.ld[key] || {}, o); }
+if (S.lots && S.lots.at) S.ld.lots = { at: S.lots.at };   // a copy from earlier today says when it was loaded
+function ldSet(key, o) {
+  if (o.busy) { o.t0 = Date.now(); setTimeout(() => { if ((S.ld[key] || {}).busy) render(); }, 8500); }   // after 8 s the bar says the server is slow
+  S.ld[key] = Object.assign(S.ld[key] || {}, o);
+}
 function ldHM(ts) { const d = new Date(ts); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
 function loadBar(key, n) {
   const T = t(), s = S.ld[key] || {};
   const old = s.at ? ' <small>· ' + fmt(T.ldOld, { t: ldHM(s.at) }) + '</small>' : '';
-  if (s.busy) return '<button class="ldbar busy" data-act="reload" data-v="' + esc(key) + '"><span class="spin"></span><span class="grow">' + T.ldBusy + (s.at ? old : '') + '</span></button>';
+  if (s.busy) return '<button class="ldbar busy" data-act="reload" data-v="' + esc(key) + '"><span class="spin"></span><span class="grow">' + (s.t0 && Date.now() - s.t0 > 8000 ? T.ldSlowBusy : T.ldBusy) + (s.at ? old : '') + '</span></button>';
+  if (s.err === 'slow') return '<button class="ldbar fail" data-act="reload" data-v="' + esc(key) + '"><span>⏳</span><span class="grow">' + T.ldSlow + old + '</span><small>' + T.ldRetry + '</small></button>';
   if (s.err === 'net') return '<button class="ldbar off" data-act="reload" data-v="' + esc(key) + '"><span>📵</span><span class="grow">' + T.ldOff + old + '</span><small>' + T.ldRetry + '</small></button>';
   if (s.err) return '<button class="ldbar fail" data-act="reload" data-v="' + esc(key) + '"><span>✕</span><span class="grow">' + T.ldFail + ': ' + esc(s.err) + old + '</span><small>' + T.ldRetry + '</small></button>';
   if (s.at) return '<button class="ldbar ok" data-act="reload" data-v="' + esc(key) + '"><span>✓</span><span class="grow">' + fmt(T.ldOk, { t: ldHM(s.at) }) + (n != null ? ' <small>· ' + fmt(T.ldN, { n: n }) + '</small>' : '') + '</span><small>↻</small></button>';
@@ -751,12 +763,13 @@ function loadBar(key, n) {
 }
 function loadLots(force) {
   if (!S.staff) return;
+  if (S.lots && S.lots.date !== todayStr()) S.lots = null;   // page left open overnight: yesterday's list goes
   const have = S.lots;
   if (have && have.date === todayStr() && !force && Date.now() - have.at < 60000) return;
   S.lotsBusy = true; ldSet('lots', { busy: true, err: '' }); render();
-  api('pkLots', { staffId: S.staff.id, date: todayStr() }).then((j) => {
+  api('pkLots', { staffId: S.staff.id, date: todayStr() }, 90000).then((j) => {
     S.lots = { lots: j.lots, frozenOnly: !!j.frozenOnly, hidden: j.hidden || 0, at: Date.now(), date: todayStr() }; S.lotsBusy = false; S.online = true; ldSet('lots', { busy: false, at: Date.now(), err: '' }); persist(); render();
-  }, (e) => { S.lotsBusy = false; if (e.net) S.online = false; ldSet('lots', { busy: false, err: e.net ? 'net' : (e.message || 'error') }); render(); });
+  }, (e) => { S.lotsBusy = false; if (e.net && !e.slow) S.online = false; ldSet('lots', { busy: false, err: e.slow ? 'slow' : e.net ? 'net' : (e.message || 'error') }); render(); });
 }
 
 /* ---------------- screens ---------------- */
@@ -927,7 +940,15 @@ function viewBulkList() {
   let h = '<div class="fadein">';
   h += loadBar('bulk', b ? b.lots.length : null);
   if (b && !b.lots.length && !(S.ld.bulk || {}).busy) h += '<div class="sub" style="text-align:center">' + T.noBulk + '</div>';
-  if (b) b.lots.forEach((l) => {
+  // search only, the same as PC (Sal, 5 Dec 2026): no list until something is typed — lot, SCK code, fish, size, supplier or date
+  const q = String(S.bulkQ || '').trim().toUpperCase();
+  h += '<label class="tile" style="height:auto;min-height:56px"><input data-on="bulkq" value="' + esc(S.bulkQ || '') + '" placeholder="' + esc(T.bulkSearch) + '" autocomplete="off" style="text-transform:none;font:600 16px inherit" aria-label="' + esc(T.bulkSearch) + '"></label>';
+  const hay = (l) => [l.lot, 'LOT ' + l.lot, l.code || '', l.item, l.size, l.item + ' ' + l.size, String(l.sup || ''), ddmm(l.rmDate), ddmm(l.pcDate), l.rmDate, l.pcDate].concat(l.used || []).join(' | ').toUpperCase();
+  const hits = b && q ? b.lots.filter((l) => q.split(/\s+/).every((w) => hay(l).indexOf(w) >= 0)) : [];
+  if (b && !q && b.lots.length) h += '<div class="sub" style="text-align:center">' + fmt(T.bulkHint, { n: b.lots.length, d: bulkDays() }) + '</div>';
+  else if (b && q && !hits.length) h += '<div class="sub" style="text-align:center">' + fmt(T.bulkNone, { q: esc(S.bulkQ.trim()) }) + '</div>';
+  else if (hits.length) h += '<div class="sub">' + fmt(T.bulkFound, { n: hits.length }) + '</div>';
+  hits.forEach((l) => {
     const on = S.c.bulkFrom && S.c.bulkFrom.pcId === l.pcId;
     h += '<div class="lotc glass' + (on ? ' on' : '') + '"><button class="lline" style="border-top:0" data-act="pickbulk" data-k="' + esc(l.key) + '"><span class="grow"><span class="lotno" style="display:inline-block;margin-bottom:4px;font-size:15px">Lot ' + esc(l.lot) + '</span><br><b style="font-size:17px">' + lotTitle(l) + '</b>' +
       '<div class="sub">' + T.fromRm + ' ' + esc(l.item) + ' ' + esc(l.size) + ' · ' + T.rcv + ' ' + ddmm(l.rmDate) + ' · ' + esc(String(l.sup || '').split(' / ')[0]) + '</div>' +
@@ -946,9 +967,9 @@ function loadBulk(force) {
   if (!S.staff) return;
   if (S.bulk && !force && Date.now() - S.bulk.at < 60000) return;
   S.bulkBusy = true; ldSet('bulk', { busy: true, err: '' }); render();
-  api('pkBulk', { staffId: S.staff.id, date: todayStr() }).then((j) => {
+  api('pkBulk', { staffId: S.staff.id, date: todayStr() }, 90000).then((j) => {
     S.bulk = { lots: j.lots || [], at: Date.now() }; S.bulkBusy = false; S.online = true; ldSet('bulk', { busy: false, at: Date.now(), err: '' }); persist(); render();
-  }, (e) => { S.bulkBusy = false; if (e.net) S.online = false; ldSet('bulk', { busy: false, err: e.net ? 'net' : (e.message || 'error') }); render(); });
+  }, (e) => { S.bulkBusy = false; if (e.net && !e.slow) S.online = false; ldSet('bulk', { busy: false, err: e.slow ? 'slow' : e.net ? 'net' : (e.message || 'error') }); render(); });
 }
 
 function viewManual() {
@@ -1528,6 +1549,7 @@ document.addEventListener('input', (e) => {
   const on = el.dataset && el.dataset.on;
   if (!on) return;
   if (on === 'q') { S.q = el.value; return render(); }
+  if (on === 'bulkq') { S.bulkQ = el.value; return render(); }
   if (!S.c) return;
   if (on === 'msize') S.c.size = el.value.toUpperCase().replace(/\s+/g, '');
   if (on === 'msup') S.c.sup = el.value;
