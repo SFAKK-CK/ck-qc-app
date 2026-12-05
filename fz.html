@@ -349,6 +349,13 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
 .tile.filled.bad{background:var(--red-soft);border-color:var(--red)}.tile.filled.bad .t-v b{color:var(--red)}.tile.filled.okc{background:var(--green-soft)}
 div.lline{border-top:1px solid rgba(255,255,255,.55)}div.lline:first-child{border-top:0}
 .tile input[type=time]{font:700 18px var(--mono);border-bottom:2px solid var(--accent);text-transform:none}
+/* load status bar (Sal, 4 Dec 2026): every list from the server says loading / complete / failed */
+.ldbar{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:12px;font-size:14px;font-weight:700;border:1.5px solid transparent;width:100%;text-align:left;font-family:inherit}
+.ldbar.busy{background:rgba(245,158,11,.14);color:#92400e;border-color:rgba(245,158,11,.55)}.ldbar.busy .spin{border-color:rgba(146,64,14,.3);border-top-color:#92400e}
+.ldbar.ok{background:rgba(22,163,74,.12);color:#166534;border-color:rgba(22,163,74,.45)}
+.ldbar.fail{background:rgba(220,38,38,.12);color:#991b1b;border-color:rgba(220,38,38,.55)}
+.ldbar.off{background:rgba(40,42,50,.08);color:var(--ink-2);border-color:rgba(40,42,50,.2)}
+.ldbar .grow{flex:1}.ldbar small{font-weight:600;opacity:.85}
 </style>
 </head>
 <body class="lang-th">
@@ -376,7 +383,7 @@ div.lline{border-top:1px solid rgba(255,255,255,.55)}div.lline:first-child{borde
  * Replaces paper FM-PD-001.2 · FM-PD-001.03 · FM-QA-010.5 · FM-QA-010.3 (page 4) — numbers come from the server (Form_Register).
  * ===================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbybeQ__NUkoXECXSSgvjz5532HyLaYjtess_2Udrnf8z8XkqeN9YsHDj8GgXN6gy6D5/exec';
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const HOME_URL = 'index.html';
 const HAND_KEY = 'ckqc.hand';
 const DEMO = API_URL.indexOf('PASTE_') === 0 || /[?&]demo=1/.test(location.search);
@@ -393,7 +400,7 @@ const L = {
     jobIn: '1 · เข้าฟรีซ', jobInSub: 'เลือกล็อตจาก PC → ห้อง + อุณหภูมิห้อง → บันทึก', jobOut: '2 · ออกฟรีซ', jobOutSub: 'เลือกล็อตที่จะออก → วัดใจกลางสินค้า → ส่ง PK',
     waitN: 'รอ {n} ล็อต', readyN: 'พร้อม {n} ล็อต', inNow: 'อยู่ในเครื่องตอนนี้ (ค้างข้ามวันได้)', noneIn: 'ไม่มีสินค้าในเครื่อง', homeFoot: 'รถที่เข้าแล้วจะอยู่ในรายการนี้จนกว่าจะบันทึกออก',
     lotsT: 'เลือกล็อตเข้าฟรีซ', lotsSub: 'ล็อตที่ผ่าน PC แล้ว · {n} วันล่าสุด', mustAll: 'ทุกล็อตต้องมีบันทึกเข้าฟรีซ — ยังเหลือ {n} ล็อต', allIn: 'ทุกล็อตมีบันทึกเข้าฟรีซแล้ว',
-    notIn: 'ยังไม่เข้าฟรีซ', fromRm: 'รับเข้าเป็น', rcvOn: 'รับ', dayL: 'วันที่ PC ตรวจ', d0: 'วันนี้', d1: 'เมื่อวาน', dN: '{n} วันก่อน', otherDay: 'วันอื่น', dayLegend: 'แดง = วันนั้นยังมีล็อตไม่เข้าฟรีซ', dayNone: '✓ วันนี้ไม่มีล็อตค้างเข้าฟรีซ', notInTag: 'ยังไม่เข้า ›', inToday: 'เข้าแล้ว — แตะเพื่อเพิ่มรถของล็อตเดิม', nTro: '✓ {n} รถ ›', lotsFoot: 'ล็อตที่ผ่าน PC แต่ไม่มีบันทึกเข้าฟรีซ จะแจ้งในอีเมลตรวจระบบ 06:00', loading: 'กำลังโหลด…', noLots: 'ยังไม่มีล็อตที่ผ่าน PC',
+    notIn: 'ยังไม่เข้าฟรีซ', fromRm: 'รับเข้าเป็น', rcvOn: 'รับ', dayL: 'วันที่ PC ตรวจ', d0: 'วันนี้', d1: 'เมื่อวาน', dN: '{n} วันก่อน', otherDay: 'วันอื่น', dayLegend: 'แดง = วันนั้นยังมีล็อตไม่เข้าฟรีซ', dayNone: '✓ วันนี้ไม่มีล็อตค้างเข้าฟรีซ', notInTag: 'ยังไม่เข้า ›', inToday: 'เข้าแล้ว — แตะเพื่อเพิ่มรถของล็อตเดิม', nTro: '✓ {n} รถ ›', lotsFoot: 'ล็อตที่ผ่าน PC แต่ไม่มีบันทึกเข้าฟรีซ จะแจ้งในอีเมลตรวจระบบ 06:00', loading: 'กำลังโหลด…', noLots: 'ยังไม่มีล็อตที่ผ่าน PC', ldBusy: 'กำลังโหลด… รอสักครู่', ldOk: 'โหลดครบแล้ว {t}', ldN: '{n} รายการ', ldOld: 'ข้อมูลเดิม {t}', ldFail: 'โหลดไม่สำเร็จ', ldRetry: 'แตะเพื่อลองใหม่', ldOff: 'ไม่มีสัญญาณ',
     inT: 'เข้าฟรีซ', rmL: 'RM', pcL: 'PC', received: 'รับเข้า', trimmed: 'ตัดแต่ง', lim: 'เกณฑ์ ≤', noRm: 'ล็อตพิมพ์เอง — ไม่มีใบรับ RM',
     trays: 'จำนวนถาด', traysHint: '1 รถ = 10–13', trolley: 'เบอร์รถ (Trolley)', foreign: 'สิ่งแปลกปลอม (เศษหิน พลาสติก พยาธิ)', notFound: '✓ ไม่พบ', found: '✕ พบ', fixL: 'การแก้ไข (ต้องเลือก)',
     arr: 'เวลาเรียง (≤ {n} นาที/รถ)', arrS: 'เริ่ม', arrE: 'จบ', nowBtn: 'ตอนนี้', mins: '{n} นาที', arrSlow: '{n} นาที — เกิน {m} นาที/รถ · ต้องใส่หมายเหตุ', chillOk: 'รอห้อง Chill ถึงตอนนี้ {h} ชม. (≤ {m})', chillLong: 'รอห้อง Chill {h} ชม. — เกิน {m} ชม. (HACCP ขั้น 12) · ต้องใส่หมายเหตุ', shortFreeze: 'แช่มา {h} ชม. — น้อยกว่า {m} ชม. (HACCP ขั้น 13) · ออกได้ถ้าใจกลางผ่าน รายงานจะบันทึกไว้',
@@ -416,7 +423,7 @@ const L = {
     jobIn: '1 · Into the freezer', jobInSub: 'pick a lot from PC → room + room temperature → save', jobOut: '2 · Out of the freezer', jobOutSub: 'pick the lot → core temperature → send to PK',
     waitN: '{n} lots waiting', readyN: '{n} lots ready', inNow: 'In the freezers now (kept across days)', noneIn: 'Nothing in the freezers', homeFoot: 'A trolley stays on this list until it is recorded out',
     lotsT: 'Pick the lot to freeze', lotsSub: 'Lots that finished PC · last {n} days', mustAll: 'Every lot needs a freezer record — {n} left', allIn: 'Every lot has a freezer record',
-    notIn: 'Not in the freezer yet', fromRm: 'received as', rcvOn: 'on', dayL: 'Day checked by PC', d0: 'Today', d1: 'Yesterday', dN: '{n} days ago', otherDay: 'Other day', dayLegend: 'red = lots of that day not in the freezer yet', dayNone: '✓ nothing waiting on this day', notInTag: 'not in ›', inToday: 'Already in — tap to add another trolley', nTro: '✓ {n} trolleys ›', lotsFoot: 'A lot that passed PC with no freezer record is e-mailed in the 06:00 check', loading: 'Loading…', noLots: 'No lot has finished PC yet',
+    notIn: 'Not in the freezer yet', fromRm: 'received as', rcvOn: 'on', dayL: 'Day checked by PC', d0: 'Today', d1: 'Yesterday', dN: '{n} days ago', otherDay: 'Other day', dayLegend: 'red = lots of that day not in the freezer yet', dayNone: '✓ nothing waiting on this day', notInTag: 'not in ›', inToday: 'Already in — tap to add another trolley', nTro: '✓ {n} trolleys ›', lotsFoot: 'A lot that passed PC with no freezer record is e-mailed in the 06:00 check', loading: 'Loading…', noLots: 'No lot has finished PC yet', ldBusy: 'Loading… please wait', ldOk: 'Loaded {t}', ldN: '{n} items', ldOld: 'old data {t}', ldFail: 'Load failed', ldRetry: 'tap to retry', ldOff: 'No signal',
     inT: 'Into the freezer', rmL: 'RM', pcL: 'PC', received: 'received', trimmed: 'trim', lim: 'limit ≤', noRm: 'Typed lot — no RM record',
     trays: 'Trays', traysHint: '1 trolley = 10–13', trolley: 'Trolley no.', foreign: 'Foreign matter (stones, plastic, parasites)', notFound: '✓ None', found: '✕ Found', fixL: 'Correction (required)',
     arr: 'Arranging time (≤ {n} min / trolley)', arrS: 'Start', arrE: 'End', nowBtn: 'Now', mins: '{n} min', arrSlow: '{n} min — over {m} min / trolley · a remark is needed', chillOk: 'Chill-room wait so far {h} h (≤ {m})', chillLong: 'Chill-room wait {h} h — over {m} h (HACCP step 12) · a remark is needed', shortFreeze: 'Frozen {h} h — under {m} h (HACCP step 13) · can go out if the core passes; the report notes it',
@@ -572,18 +579,33 @@ function retryRefused() {
 }
 
 /** the one list from the server: lots waiting, lots in the freezers, rooms. The copy on the phone is shown at once; this refreshes it quietly. */
+/* ---- load status (Sal, 4 Dec 2026): "I need to know when it's loading and when it's complete" ----
+ * ldSet(key, state) records a list's state; loadBar(key) draws it: ⏳ loading · ✓ complete (time) · ✕ failed — tap to retry · no signal.
+ * Every status bar can be tapped to load again. */
+S.ld = S.ld || {};
+function ldSet(key, o) { S.ld[key] = Object.assign(S.ld[key] || {}, o); }
+function ldHM(ts) { const d = new Date(ts); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+function loadBar(key, n) {
+  const T = t(), s = S.ld[key] || {};
+  const old = s.at ? ' <small>· ' + fmt(T.ldOld, { t: ldHM(s.at) }) + '</small>' : '';
+  if (s.busy) return '<button class="ldbar busy" data-act="reload" data-v="' + esc(key) + '"><span class="spin"></span><span class="grow">' + T.ldBusy + (s.at ? old : '') + '</span></button>';
+  if (s.err === 'net') return '<button class="ldbar off" data-act="reload" data-v="' + esc(key) + '"><span>📵</span><span class="grow">' + T.ldOff + old + '</span><small>' + T.ldRetry + '</small></button>';
+  if (s.err) return '<button class="ldbar fail" data-act="reload" data-v="' + esc(key) + '"><span>✕</span><span class="grow">' + T.ldFail + ': ' + esc(s.err) + old + '</span><small>' + T.ldRetry + '</small></button>';
+  if (s.at) return '<button class="ldbar ok" data-act="reload" data-v="' + esc(key) + '"><span>✓</span><span class="grow">' + fmt(T.ldOk, { t: ldHM(s.at) }) + (n != null ? ' <small>· ' + fmt(T.ldN, { n: n }) + '</small>' : '') + '</span><small>↻</small></button>';
+  return '';
+}
 let stAt = 0;
 function refreshState(force) {
   if (!S.staff || (!force && Date.now() - stAt < 20000)) return;
   if (S.outbox.some((o) => !o.hold)) { if (force) flush(); return; }   // unsent records first — the server's list would undo them on screen
   stAt = Date.now();
-  S.stBusy = !S.st; if (S.stBusy) render();
+  S.stBusy = !S.st; ldSet('state', { busy: true, err: '' }); render();
   api('fzState', { staffId: S.staff.id, date: todayStr() }).then((j) => {
-    S.stBusy = false; S.online = true;
+    S.stBusy = false; S.online = true; ldSet('state', { busy: false, at: Date.now(), err: '' });
     if (S.outbox.some((o) => !o.hold)) return render();
     S.st = { at: Date.now(), date: j.date, waiting: j.waiting || [], entered: j.entered || [], closed: j.closed || [], inFreezer: j.inFreezer || [], rooms: j.rooms || [], limits: j.limits || null };
     persist(); render();
-  }, (e) => { S.stBusy = false; if (e.net) S.online = false; else if (e.code === 'STAFF') { forceOut(); S.err = t().badId; } render(); });
+  }, (e) => { S.stBusy = false; if (e.net) S.online = false; else if (e.code === 'STAFF') { forceOut(); S.err = t().badId; } ldSet('state', { busy: false, err: e.net ? 'net' : (e.message || 'error') }); render(); });
 }
 let cfgAt = 0;
 function refreshConfig(force) {
@@ -689,8 +711,8 @@ function viewHome() {
         '<div class="sub">' + esc(kindName(o.record.kind)) + ' · ' + esc(o.record.lot ? 'Lot ' + o.record.lot : o.record.room) + ' · ' + esc(o.record.time) + '</div>' +
         '<button class="linkbtn" style="align-self:flex-start;color:' + (S.confirm === 'drop' + o.record.id ? 'var(--red)' : 'var(--ink-3)') + '" data-act="drop" data-v="' + esc(o.record.id) + '">' + (S.confirm === 'drop' + o.record.id ? T.dropQ : T.drop) + '</button></div>').join('') + '</div>';
   }
-  h += '<span class="lbl" style="font-size:15px;color:var(--ink)">' + T.inNow + '</span>';
-  if (S.stBusy && !S.st) h += '<div class="sub"><span class="spin"></span> ' + T.loading + '</div>';
+  h += '<span class="lbl" style="font-size:15px;color:var(--ink)">' + T.inNow + '</span>' + loadBar('state', S.st ? st.inFreezer.length : null);
+  if (S.stBusy && !S.st) h += '';
   else if (!st.inFreezer.length) h += '<div class="sub">' + T.noneIn + '</div>';
   else h += '<div class="tlist glass">' + st.inFreezer.map((x) => '<' + (canCancel() && x.ids ? 'button data-act="vopen" data-v="' + esc(x.key + '|' + x.room) + '"' : 'div') + ' class="lline"><span class="grow"><b>Lot ' + esc(x.lot) + '</b> · ' + esc(x.item) + ' ' + esc(x.size) +
     '<div class="sub">' + esc(x.room) + ' · ' + T.cart + ' ' + esc(x.trolleys.join(', ')) + ' · ' + T.tin + ' ' + esc(since(x.inDate, x.inTime)) + '</div></span>' +
@@ -718,8 +740,8 @@ function lotLine(l) { return T0().fromRm + ' ' + esc(l.item) + ' ' + esc(l.size 
 const T0 = () => t();
 function viewLots() {
   const T = t(), st = state();
-  let h = '<div class="stg"><div class="sub">' + fmt(T.lotsSub, { n: lim().LOT_DAYS }) + '</div>';
-  if (S.stBusy && !S.st) return h + '<div class="sub" style="text-align:center;padding:24px"><span class="spin"></span> ' + T.loading + '</div></div>';
+  let h = '<div class="stg"><div class="sub">' + fmt(T.lotsSub, { n: lim().LOT_DAYS }) + '</div>' + loadBar('state', S.st ? st.waiting.length + st.entered.length : null);
+  if (S.stBusy && !S.st) return h + '</div>';
   h += st.waiting.length ? '<div class="note">' + fmt(T.mustAll, { n: st.waiting.length }) + '</div>' : (st.entered.length ? '<div class="card glass" style="color:var(--green);font-weight:700">✓ ' + T.allIn + '</div>' : '<div class="sub">' + T.noLots + '</div>');
   // date buttons like PC / RM / PK (Sal, 25 Nov 2026): red = that day still has a lot not in the freezer; "วันอื่น" red + dot when an older one waits
   const today = todayStr(), sel = S.fzDate || today;
@@ -813,7 +835,8 @@ function viewOut() {
   let h = '<div class="stg">';
   if (!S.o) {
     const okList = st.inFreezer.filter((x) => x.roomOk), hidden = st.inFreezer.filter((x) => !x.roomOk);
-    if (S.stBusy && !S.st) return h + '<div class="sub" style="text-align:center;padding:24px"><span class="spin"></span> ' + T.loading + '</div></div>';
+    h += loadBar('state', S.st ? okList.length : null);
+    if (S.stBusy && !S.st) return h + '</div>';
     h += '<span class="lbl" style="color:var(--ink)">' + T.outPick + '</span>';
     h += okList.length ? '<div class="tlist glass">' + okList.map((x) => '<button class="lline" data-act="pickout" data-v="' + esc(x.key + '|' + x.room) + '"><span class="grow"><b style="font-size:17px">Lot ' + esc(x.lot) + ' · ' + esc(x.item) + ' ' + esc(x.size) + '</b>' +
       '<div class="sub">' + T.tin + ' ' + esc(since(x.inDate, x.inTime)) + ' · ' + T.cart + ' ' + esc(x.trolleys.join(', ')) + ' · → ' + esc(x.order) + '</div></span><span class="pill p-mute">' + esc(x.room) + '</span><span class="go">›</span></button>').join('') + '</div>'
@@ -1066,6 +1089,7 @@ const ACT = {
     go({ lots: 'home', out: 'home', done: 'home' }[S.screen] || 'home');
   },
   goin: () => go('lots'),
+  reload: () => { if ((S.ld.state || {}).busy) return; refreshState(true); },
   goout: () => { S.o = null; go('out'); },
   samelot: () => { if (S.lastKey) startIn(S.lastKey); else go('lots'); },
   picklot: (el) => startIn(el.dataset.v),

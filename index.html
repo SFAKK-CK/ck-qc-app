@@ -310,6 +310,13 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
 #toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);opacity:0;z-index:60;background:rgba(27,28,26,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:90%;text-align:center;transition:opacity 240ms var(--ease),transform 240ms var(--ease);pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* load status bar (Sal, 4 Dec 2026): every list from the server says loading / complete / failed */
+.ldbar{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:12px;font-size:14px;font-weight:700;border:1.5px solid transparent;width:100%;text-align:left;font-family:inherit}
+.ldbar.busy{background:rgba(245,158,11,.14);color:#92400e;border-color:rgba(245,158,11,.55)}.ldbar.busy .spin{border-color:rgba(146,64,14,.3);border-top-color:#92400e}
+.ldbar.ok{background:rgba(22,163,74,.12);color:#166534;border-color:rgba(22,163,74,.45)}
+.ldbar.fail{background:rgba(220,38,38,.12);color:#991b1b;border-color:rgba(220,38,38,.55)}
+.ldbar.off{background:rgba(40,42,50,.08);color:var(--ink-2);border-color:rgba(40,42,50,.2)}
+.ldbar .grow{flex:1}.ldbar small{font-weight:600;opacity:.85}
 </style>
 </head>
 <body class="lang-th">
@@ -333,7 +340,7 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
  * Leave it as PASTE_… (or open with ?demo=1) to try the app without saving anything.
  * ===================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbybeQ__NUkoXECXSSgvjz5532HyLaYjtess_2Udrnf8z8XkqeN9YsHDj8GgXN6gy6D5/exec';
-const APP_VERSION = '1.6.6';
+const APP_VERSION = '1.7.0';
 const DEMO = API_URL.indexOf('PASTE_') === 0 || /[?&]demo=1/.test(location.search);
 const STORE_KEY = DEMO ? 'ckqc.demo.state' : 'ckqc.v1';
 const STORE = 'ckqc.v1';  // demo mode uses its own key (set below) so demo suppliers never show in the real app
@@ -356,7 +363,7 @@ const L = {
     resume: 'ทำต่อ', discard: 'ทิ้งรายการที่ค้าง', discardQ: 'แตะอีกครั้งเพื่อทิ้ง', todayList: 'รถวันนี้', todayShort: 'วันนี้', backSub: 'แดง = วันนั้นยังมีเที่ยวที่ไม่ได้ใส่น้ำหนักจริง (ย้อนหลัง {n} วัน) · แตะเที่ยวเพื่อใส่', d0: 'วันนี้', d1: 'เมื่อวาน', dN: '{n} วันก่อน', otherDay: 'วันอื่น', allKg: '✓ วันนี้ใส่น้ำหนักจริงครบแล้ว', rmWaitTile: '⚖ รอน้ำหนักจริง {n} เที่ยว', noTrucks: 'ยังไม่มีรถวันนี้',
     pendingT: 'รอส่ง', pendingSub: 'บันทึกในเครื่องแล้ว จะส่งเองเมื่อมีสัญญาณ', sendNow: 'ส่งตอนนี้', voided: 'ยกเลิกแล้ว',
     steps: ['รถ', 'วัตถุดิบ', 'ตรวจ', 'สรุป'],
-    truckT: 'รถเที่ยวนี้', supplier: 'ผู้ขาย / รหัสผู้ขาย', pickSup: '— เลือกผู้ขาย —', otherSup: '+ อื่นๆ (พิมพ์ชื่อเอง)…', typeSup: 'ชื่อผู้ขาย', supCodeL: 'รหัสผู้ขาย (2 หลัก)', needSupBoth: 'ใส่ทั้งชื่อผู้ขายและรหัส 2 หลัก', supCustomTag: 'ผู้ขายพิมพ์เอง — แจ้งหัวหน้าให้เพิ่มในรายชื่อ', noSup: 'ยังไม่มีรายชื่อผู้ขาย — ให้หัวหน้าเพิ่มในแท็บ RM_Suppliers', loadingSup: 'กำลังโหลดรายชื่อผู้ขายจาก Google Sheet…', cfgFail: 'โหลดรายชื่อผู้ขายไม่ได้', reload: 'โหลดใหม่',
+    truckT: 'รถเที่ยวนี้', ldBusy: 'กำลังโหลด… รอสักครู่', ldOk: 'โหลดครบแล้ว {t}', ldN: '{n} รายการ', ldOld: 'ข้อมูลเดิม {t}', ldFail: 'โหลดไม่สำเร็จ', ldRetry: 'แตะเพื่อลองใหม่', ldOff: 'ไม่มีสัญญาณ', supplier: 'ผู้ขาย / รหัสผู้ขาย', pickSup: '— เลือกผู้ขาย —', otherSup: '+ อื่นๆ (พิมพ์ชื่อเอง)…', typeSup: 'ชื่อผู้ขาย', supCodeL: 'รหัสผู้ขาย (2 หลัก)', needSupBoth: 'ใส่ทั้งชื่อผู้ขายและรหัส 2 หลัก', supCustomTag: 'ผู้ขายพิมพ์เอง — แจ้งหัวหน้าให้เพิ่มในรายชื่อ', noSup: 'ยังไม่มีรายชื่อผู้ขาย — ให้หัวหน้าเพิ่มในแท็บ RM_Suppliers', loadingSup: 'กำลังโหลดรายชื่อผู้ขายจาก Google Sheet…', cfgFail: 'โหลดรายชื่อผู้ขายไม่ได้', reload: 'โหลดใหม่',
     fishNext: 'ชนิดวัตถุดิบเลือกในหน้าถัดไป', lot: 'Lot No', lotHint: 'แตะแล้วกดตัวเลข', lotAutoHint: 'ระบบตั้งให้ (สาขา-ปีเดือนวัน-ลำดับ) · เขียนเลขนี้บนป้าย', lotMoved: 'Lot {a} มีคนใช้แล้ว — ระบบเปลี่ยนเป็น {b} · แก้ป้ายตามนี้', auto: 'ระบบใส่ให้แล้ว', time: 'เวลารับ', scale: 'เครื่องชั่ง', thermo: 'เทอร์โมมิเตอร์', none: '—',
     fishT: 'วัตถุดิบในรถ', fishSub: 'ปลา · กุ้ง · พริก/สมุนไพร — ชื่อ / Processing type / ขนาด ต่างกัน = คนละรายการ', fishName: 'ชื่อวัตถุดิบ', proc: 'Processing type',
     typeOwn: '+ พิมพ์ชื่อเอง…', fromList: 'เลือกจากรายการ', manualTag: 'พิมพ์ชื่อเอง', newLine: 'รายการใหม่', incomplete: 'ยังไม่ครบ',
@@ -394,7 +401,7 @@ const L = {
     resume: 'Continue', discard: 'Discard unfinished truck', discardQ: 'Tap again to discard', todayList: 'Trucks today', todayShort: 'today', backSub: 'red = that day still has a truck without its real weight (last {n} days) · tap the truck to enter it', d0: 'Today', d1: 'Yesterday', dN: '{n} days ago', otherDay: 'Other day', allKg: '✓ every truck of this day has its real weight', rmWaitTile: '⚖ {n} trucks waiting for real weight', noTrucks: 'No trucks yet today',
     pendingT: 'To send', pendingSub: 'Saved on this phone — sends by itself when there is signal', sendNow: 'Send now', voided: 'Cancelled',
     steps: ['Truck', 'Items', 'Inspect', 'Review'],
-    truckT: 'This truck', supplier: 'Supplier / code', pickSup: '— Choose supplier —', otherSup: '+ Other (type a name)…', typeSup: 'Supplier name', supCodeL: 'Supplier code (2 digits)', needSupBoth: 'Enter both the supplier name and the 2-digit code', supCustomTag: 'Typed by hand — ask the lead to add it to the list', noSup: 'No suppliers yet — ask the lead to add them in the RM_Suppliers tab', loadingSup: 'Loading suppliers from Google Sheets…', cfgFail: 'Could not load suppliers', reload: 'Reload',
+    truckT: 'This truck', ldBusy: 'Loading… please wait', ldOk: 'Loaded {t}', ldN: '{n} items', ldOld: 'old data {t}', ldFail: 'Load failed', ldRetry: 'tap to retry', ldOff: 'No signal', supplier: 'Supplier / code', pickSup: '— Choose supplier —', otherSup: '+ Other (type a name)…', typeSup: 'Supplier name', supCodeL: 'Supplier code (2 digits)', needSupBoth: 'Enter both the supplier name and the 2-digit code', supCustomTag: 'Typed by hand — ask the lead to add it to the list', noSup: 'No suppliers yet — ask the lead to add them in the RM_Suppliers tab', loadingSup: 'Loading suppliers from Google Sheets…', cfgFail: 'Could not load suppliers', reload: 'Reload',
     fishNext: 'Items are chosen on the next page', lot: 'Lot No', lotHint: 'tap, then type the number', lotAutoHint: 'set by the app (branch-yyMMdd-number) · write this on the tag', lotMoved: 'Lot {a} was already taken — the system changed it to {b} · correct the tag', auto: 'Filled in for you', time: 'Received', scale: 'Scale', thermo: 'Thermometer', none: '—',
     fishT: 'Items on this truck', fishSub: 'Fish · shrimp · chilli/herbs — different name / processing type / size = separate line', fishName: 'Item', proc: 'Processing type',
     typeOwn: '+ Type a name…', fromList: 'Pick from list', manualTag: 'Typed by hand', newLine: 'New line', incomplete: 'Incomplete',
@@ -432,7 +439,7 @@ const L = {
     resume: 'ဆက်လုပ်', discard: 'မပြီးသေးသည်ကို ဖျက်', discardQ: 'ဖျက်ရန် ထပ်နှိပ်ပါ', todayList: 'ယနေ့ ကားများ', todayShort: 'ယနေ့', backSub: 'အနီ = ထိုနေ့တွင် အလေးချိန် မထည့်ရသေးသော ကား ရှိ (ရက် {n} ရက်) · ကားကို နှိပ်ပါ', d0: 'ယနေ့', d1: 'မနေ့', dN: '{n} ရက်အရင်', otherDay: 'အခြားရက်', allKg: '✓ ဤနေ့ အလေးချိန် အားလုံး ထည့်ပြီး', rmWaitTile: '⚖ အလေးချိန် စောင့် {n} ကား', noTrucks: 'ယနေ့ ကား မရှိသေး',
     pendingT: 'ပို့ရန်', pendingSub: 'ဖုန်းထဲ သိမ်းပြီး · လိုင်းရလျှင် အလိုအလျောက် ပို့မည်', sendNow: 'ယခု ပို့', voided: 'ပယ်ဖျက်ပြီး',
     steps: ['ကား', 'ကုန်', 'စစ်ဆေး', 'အနှစ်ချုပ်'],
-    truckT: 'ဒီကား', supplier: 'ပေးသွင်းသူ / ကုဒ်', pickSup: '— ပေးသွင်းသူ ရွေးပါ —', otherSup: '+ အခြား (အမည် ရိုက်)…', typeSup: 'ပေးသွင်းသူ အမည်', supCodeL: 'ကုဒ် (၂ လုံး)', needSupBoth: 'အမည်နှင့် ကုဒ် ၂ လုံး ထည့်ပါ', supCustomTag: 'ကိုယ်တိုင်ရိုက် — စာရင်းထည့်ရန် ခေါင်းဆောင်ကို ပြောပါ', noSup: 'ပေးသွင်းသူစာရင်း မရှိသေး — RM_Suppliers တွင် ထည့်ရန် ခေါင်းဆောင်ကို ပြောပါ', loadingSup: 'ပေးသွင်းသူစာရင်း ဖွင့်နေသည်…', cfgFail: 'ပေးသွင်းသူစာရင်း မဖွင့်နိုင်', reload: 'ပြန်ဖွင့်',
+    truckT: 'ဒီကား', ldBusy: 'ဖွင့်နေသည်… ခဏစောင့်', ldOk: 'ပြီး {t}', ldN: '{n} ခု', ldOld: 'အဟောင်း {t}', ldFail: 'မအောင်မြင်', ldRetry: 'ထပ်စမ်း', ldOff: 'လိုင်းမရှိ', supplier: 'ပေးသွင်းသူ / ကုဒ်', pickSup: '— ပေးသွင်းသူ ရွေးပါ —', otherSup: '+ အခြား (အမည် ရိုက်)…', typeSup: 'ပေးသွင်းသူ အမည်', supCodeL: 'ကုဒ် (၂ လုံး)', needSupBoth: 'အမည်နှင့် ကုဒ် ၂ လုံး ထည့်ပါ', supCustomTag: 'ကိုယ်တိုင်ရိုက် — စာရင်းထည့်ရန် ခေါင်းဆောင်ကို ပြောပါ', noSup: 'ပေးသွင်းသူစာရင်း မရှိသေး — RM_Suppliers တွင် ထည့်ရန် ခေါင်းဆောင်ကို ပြောပါ', loadingSup: 'ပေးသွင်းသူစာရင်း ဖွင့်နေသည်…', cfgFail: 'ပေးသွင်းသူစာရင်း မဖွင့်နိုင်', reload: 'ပြန်ဖွင့်',
     fishNext: 'ငါးကို နောက်စာမျက်နှာတွင် ရွေးပါ', lot: 'Lot No', lotHint: 'နှိပ်ပြီး နံပါတ်ရိုက်ပါ', lotAutoHint: 'စနစ်က သတ်မှတ်ပြီး · တံဆိပ်တွင် ရေးပါ', lotMoved: 'Lot {a} သုံးပြီးသား — {b} သို့ ပြောင်းပြီး', auto: 'စနစ်က ဖြည့်ပြီး', time: 'လက်ခံချိန်', scale: 'ချိန်ခွင်', thermo: 'သာမိုမီတာ', none: '—',
     fishT: 'ကားပေါ်ရှိ ကုန်ကြမ်း', fishSub: 'ငါး/Processing type/အရွယ် မတူ = သီးခြားစာရင်း', fishName: 'ငါးအမည်', proc: 'Processing type',
     typeOwn: '+ အမည် ကိုယ်တိုင်ရိုက်…', fromList: 'စာရင်းမှ ရွေး', manualTag: 'ကိုယ်တိုင်ရိုက်', newLine: 'စာရင်းသစ်', incomplete: 'မပြည့်စုံ',
@@ -766,12 +773,28 @@ function flush() {
   });
 }
 let todayAt = 0;
+/* ---- load status (Sal, 4 Dec 2026): "I need to know when it's loading and when it's complete" ----
+ * ldSet(key, state) records a list's state; loadBar(key) draws it: ⏳ loading · ✓ complete (time) · ✕ failed — tap to retry · no signal.
+ * Every status bar can be tapped to load again. */
+S.ld = S.ld || {};
+function ldSet(key, o) { S.ld[key] = Object.assign(S.ld[key] || {}, o); }
+function ldHM(ts) { const d = new Date(ts); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+function loadBar(key, n) {
+  const T = t(), s = S.ld[key] || {};
+  const old = s.at ? ' <small>· ' + fmt(T.ldOld, { t: ldHM(s.at) }) + '</small>' : '';
+  if (s.busy) return '<button class="ldbar busy" data-act="reload" data-v="' + esc(key) + '"><span class="spin"></span><span class="grow">' + T.ldBusy + (s.at ? old : '') + '</span></button>';
+  if (s.err === 'net') return '<button class="ldbar off" data-act="reload" data-v="' + esc(key) + '"><span>📵</span><span class="grow">' + T.ldOff + old + '</span><small>' + T.ldRetry + '</small></button>';
+  if (s.err) return '<button class="ldbar fail" data-act="reload" data-v="' + esc(key) + '"><span>✕</span><span class="grow">' + T.ldFail + ': ' + esc(s.err) + old + '</span><small>' + T.ldRetry + '</small></button>';
+  if (s.at) return '<button class="ldbar ok" data-act="reload" data-v="' + esc(key) + '"><span>✓</span><span class="grow">' + fmt(T.ldOk, { t: ldHM(s.at) }) + (n != null ? ' <small>· ' + fmt(T.ldN, { n: n }) + '</small>' : '') + '</span><small>↻</small></button>';
+  return '';
+}
 function refreshToday(force) {
   if (!S.staff || (!force && Date.now() - todayAt < 30000)) return;
   todayAt = Date.now();
+  ldSet('today', { busy: true, err: '' }); render();
   api('rmToday', { staffId: S.staff.id, date: todayStr() }).then((j) => {
-    S.today = { date: todayStr(), trucks: j.trucks, back: j.back || [], backDays: j.backDays || 5, totals: j.totals }; S.online = true; persist(); render();
-  }, (e) => { if (e.net) { S.online = false; render(); } });
+    S.today = { date: todayStr(), trucks: j.trucks, back: j.back || [], backDays: j.backDays || 5, totals: j.totals }; S.online = true; ldSet('today', { busy: false, at: Date.now(), err: '' }); persist(); render();
+  }, (e) => { if (e.net) S.online = false; ldSet('today', { busy: false, err: e.net ? 'net' : (e.message || 'error') }); render(); });
   loadPending();
 }
 /** ดองปลา (Sal, 23 Nov 2026): RM lots PC has not closed yet — the same answer the PC screen uses (server cache 60 s) */
@@ -1094,7 +1117,8 @@ function viewWaitKg() {
   const list = all.filter((r) => r.date === sel).sort((a, b) => (a.start < b.start ? -1 : 1));
   let h = '<span class="lbl" style="font-size:15px;color:' + (all.length ? 'var(--red)' : 'var(--ink)') + ';margin-top:4px">⚖ ' + T.waitKgN + (all.length ? ' · ' + all.length + ' ' + T.trucks : '') + '</span><div class="sub">' + fmt(T.backSub, { n: S.today.backDays || 5 }) + '</div>' +
     '<div class="dchips">' + chips + '<label class="' + (other ? 'on' : '') + (olderPend || (other && byDay[sel]) ? ' pend' : '') + (olderPend ? ' dot' : '') + '"><b>' + T.otherDay + '</b><small>' + (other ? ddmmOf(sel) : '··/··') + '</small><input type="date" data-on="wtdate" max="' + today + '" value="' + esc(sel) + '" aria-label="' + T.otherDay + '"></label></div>';
-  if (S.wtBusy) h += '<div class="sub" style="text-align:center"><span class="spin"></span></div>';
+  h += loadBar(other ? 'wt|' + sel : 'today', list.length);
+  if (S.wtBusy) h += '';
   else if (!list.length) h += '<div class="sub" style="color:var(--green);font-weight:700">' + T.allKg + '</div>';
   else h += '<div class="tlist glass">' + list.map((r) => {
       const n = r.lines.filter((l) => !(l.w > 0)).length;
@@ -1108,8 +1132,9 @@ function pickWtDate(d) {
   S.wtDate = d; S.err = '';
   const known = (S.today && S.today.date === todayStr()) ? [todayStr()].concat((S.today.back || []).map((r) => r.date)) : [];
   if (known.indexOf(d) >= 0 || !S.staff || (S.wtOther && S.wtOther.date === d)) { render(); return; }
-  S.wtBusy = true; render();
-  api('rmToday', { staffId: S.staff.id, date: d }).then((j) => { S.wtBusy = false; S.wtOther = { date: d, trucks: j.trucks || [] }; render(); }, () => { S.wtBusy = false; render(); });
+  S.wtBusy = true; ldSet('wt|' + d, { busy: true, err: '' }); render();
+  api('rmToday', { staffId: S.staff.id, date: d }).then((j) => { S.wtBusy = false; S.wtOther = { date: d, trucks: j.trucks || [] }; ldSet('wt|' + d, { busy: false, at: Date.now(), err: '' }); render(); },
+    (e) => { S.wtBusy = false; ldSet('wt|' + d, { busy: false, err: e.net ? 'net' : (e.message || 'error') }); render(); });
 }
 /** today's trucks + earlier trucks still waiting for a real weight (Sal, 25 Nov 2026) */
 function rmKnownTrucks() { return (S.today ? (S.today.trucks || []).concat(S.today.date === todayStr() ? S.today.back || [] : []) : []).concat(S.wtOther ? S.wtOther.trucks.map((r) => Object.assign({ date: S.wtOther.date }, r)) : []); }
@@ -1845,6 +1870,7 @@ const ACT = {
   },
   sendnow: () => { S.outbox.forEach((o) => { o.hold = false; o.err = ''; }); S.online = true; flush(); render(); },
   wtdate: (el) => pickWtDate(el.dataset.v),
+  reload: (el) => { const k = el.dataset.v; if ((S.ld[k] || {}).busy) return; if (k === 'today') refreshToday(true); else { S.wtOther = null; pickWtDate(k.split('|')[1]); } },
   startrm: () => { if (S.d) { go('truck'); refreshToday(); } else startTruck(); },
   resume: () => go(S.d.stage || (S.d.supName ? 'fish' : 'truck')),
   discard: () => { if (S.confirm === 'discard') { S.d = null; S.confirm = null; } else S.confirm = 'discard'; render(); },

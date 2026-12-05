@@ -336,6 +336,13 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
 .lossbox,.glfix{transition:border-color .25s,background .25s}
 @keyframes ddIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
 .tile input[type=date]{font:700 15px var(--mono);border-bottom:2px solid var(--accent)}
+/* load status bar (Sal, 4 Dec 2026): every list from the server says loading / complete / failed */
+.ldbar{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:12px;font-size:14px;font-weight:700;border:1.5px solid transparent;width:100%;text-align:left;font-family:inherit}
+.ldbar.busy{background:rgba(245,158,11,.14);color:#92400e;border-color:rgba(245,158,11,.55)}.ldbar.busy .spin{border-color:rgba(146,64,14,.3);border-top-color:#92400e}
+.ldbar.ok{background:rgba(22,163,74,.12);color:#166534;border-color:rgba(22,163,74,.45)}
+.ldbar.fail{background:rgba(220,38,38,.12);color:#991b1b;border-color:rgba(220,38,38,.55)}
+.ldbar.off{background:rgba(40,42,50,.08);color:var(--ink-2);border-color:rgba(40,42,50,.2)}
+.ldbar .grow{flex:1}.ldbar small{font-weight:600;opacity:.85}
 </style>
 </head>
 <body class="lang-th">
@@ -360,7 +367,7 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
  * The lot is picked from the PC checks (PC wrote which ORDER each RM lot goes to); the order can be changed here.
  * ===================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbybeQ__NUkoXECXSSgvjz5532HyLaYjtess_2Udrnf8z8XkqeN9YsHDj8GgXN6gy6D5/exec';
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const HOME_URL = 'index.html';           // main menu (RM app) — same folder on GitHub
 const HAND_KEY = 'ckqc.hand';             // one-time hand-over of the signed-in staff between the pages (same tab)
 const DEMO = API_URL.indexOf('PASTE_') === 0 || /[?&]demo=1/.test(location.search);
@@ -388,7 +395,7 @@ const L = {
     reportBad: 'ข้อมูลเข้าระบบแล้ว แต่ไฟล์รายงานรายวันอัปเดตไม่ได้ — แจ้งหัวหน้า QC (ระบบส่งอีเมลแจ้งแล้ว)', reportBadT: 'ไฟล์รายงานมีปัญหา', hide: 'ซ่อน',
     srcPc: 'ล็อตจาก PC', srcFz: 'ล็อตที่ออกฟรีซแล้ว', fzOnly: 'เฉพาะล็อตที่ออกฟรีซแล้ว (ใจกลาง ≤ −18 °C)', fzHidden: 'อีก {n} ล็อตยังไม่ออกฟรีซ — บันทึกออกฟรีซในหน้า แช่แข็ง ก่อน', fzOut: 'ออกฟรีซ', fzCore: 'ใจกลาง', fzH: 'ชม.', noLotsFz: 'ยังไม่มีล็อตที่ออกฟรีซแล้ว — บันทึกออกฟรีซในหน้า แช่แข็ง ก่อน', srcBulk: 'จาก BULK', lotTBulk: 'เลือกล็อต BULK', bulkSub: 'ล็อตที่ PC ตัดแต่งเป็น BULK ไว้ ({n} วันล่าสุด) — บรรจุให้ Order จริง', noBulk: 'ไม่มีล็อต BULK', bulkAt: 'BULK เมื่อ', bulkUsed: 'ใช้แล้วกับ', fromBulk: 'จาก BULK · PC {d}', needRealOrder: 'ล็อตจาก BULK — ใส่ Order จริง',
     lotT: 'เลือกล็อตจาก PC', lotSub: 'เฉพาะล็อตที่ PC ใส่ Order แล้ว ({n} วันล่าสุด) · แตะ Order เพื่อเลือกทั้งล็อตและ Order', find: 'ค้นหา Order / ชื่อวัตถุดิบ / Lot', allOrders: 'ทุก Order',
-    loading: 'กำลังโหลดล็อต…', noLots: 'ยังไม่มีล็อตที่ PC ใส่ Order — ให้ PC ตรวจและใส่ Order ก่อน', noMatch: 'ไม่พบล็อตที่ตรงกับคำค้น', manual: '+ ไม่พบในระบบ — กรอกเอง', lotsOffline: 'ไม่มีสัญญาณ — แสดงรายการที่โหลดไว้',
+    loading: 'กำลังโหลดล็อต…', ldBusy: 'กำลังโหลด… รอสักครู่', ldOk: 'โหลดครบแล้ว {t}', ldN: '{n} รายการ', ldOld: 'ข้อมูลเดิม {t}', ldFail: 'โหลดไม่สำเร็จ', ldRetry: 'แตะเพื่อลองใหม่', ldOff: 'ไม่มีสัญญาณ', noLots: 'ยังไม่มีล็อตที่ PC ใส่ Order — ให้ PC ตรวจและใส่ Order ก่อน', noMatch: 'ไม่พบล็อตที่ตรงกับคำค้น', manual: '+ ไม่พบในระบบ — กรอกเอง', lotsOffline: 'ไม่มีสัญญาณ — แสดงรายการที่โหลดไว้',
     noOrder: 'PC ยังไม่ใส่ Order', rcv: 'รับ', pcAt: 'PC', lotL: 'LOT',
     manualT: 'กรอกล็อตเอง', manualSub: 'ใช้เมื่อหาล็อตจาก PC ไม่เจอ (ระบบจะบันทึกว่า "ล็อตพิมพ์เอง")', item: 'ชื่อวัตถุดิบ', proc: 'Processing type', size: 'Size (เช่น 1KG, 800G)',
     rcvDate: 'วันที่รับเข้า', pickOne: '— เลือก —', useManual: 'ใช้ล็อตนี้ ›', sup: 'ผู้ขาย (ถ้าทราบ)',
@@ -422,7 +429,7 @@ const L = {
     reportBad: 'Saved in the system, but the daily report file could not be updated — tell the QC lead (an email alert was sent)', reportBadT: 'Report file problem', hide: 'Hide',
     srcPc: 'Lots from PC', srcFz: 'Lots out of the freezer', fzOnly: 'Only lots that are out of the freezer (core ≤ −18 °C)', fzHidden: '{n} more lots are not out of the freezer yet — record them out on the Freezing screen first', fzOut: 'out of freezer', fzCore: 'core', fzH: 'h', noLotsFz: 'No lot is out of the freezer yet — record it out on the Freezing screen first', srcBulk: 'From BULK', lotTBulk: 'Pick a BULK lot', bulkSub: 'Lots PC processed as BULK (last {n} days) — pack them for a real order', noBulk: 'No BULK lots', bulkAt: 'BULK on', bulkUsed: 'already used for', fromBulk: 'From BULK · PC {d}', needRealOrder: 'Lot from BULK — enter the real order',
     lotT: 'Pick the lot from PC', lotSub: 'Only lots PC has given an order (last {n} days) · tap an order to pick the lot and the order', find: 'Search order / item / lot', allOrders: 'All orders',
-    loading: 'Loading lots…', noLots: 'No lot with an order from PC yet — PC must check it and enter the order first', noMatch: 'No lot matches the search', manual: '+ Not in the system — enter by hand', lotsOffline: 'No signal — showing saved lots',
+    loading: 'Loading lots…', ldBusy: 'Loading… please wait', ldOk: 'Loaded {t}', ldN: '{n} items', ldOld: 'old data {t}', ldFail: 'Load failed', ldRetry: 'tap to retry', ldOff: 'No signal', noLots: 'No lot with an order from PC yet — PC must check it and enter the order first', noMatch: 'No lot matches the search', manual: '+ Not in the system — enter by hand', lotsOffline: 'No signal — showing saved lots',
     noOrder: 'PC gave no order', rcv: 'recv', pcAt: 'PC', lotL: 'LOT',
     manualT: 'Enter the lot by hand', manualSub: 'Only when the lot cannot be found in PC (saved as "typed lot")', item: 'Item', proc: 'Processing type', size: 'Size (e.g. 1KG, 800G)',
     rcvDate: 'Receive date', pickOne: '— choose —', useManual: 'Use this lot ›', sup: 'Supplier (if known)',
@@ -456,7 +463,7 @@ const L = {
     reportBad: 'စနစ်ထဲ သိမ်းပြီး၊ အစီရင်ခံစာ မပြင်နိုင် — QC ခေါင်းဆောင်ကို ပြောပါ', reportBadT: 'အစီရင်ခံစာ ပြဿနာ', hide: 'ဝှက်',
     srcPc: 'PC lot', srcFz: 'အအေးခဲပြီး lot', fzOnly: 'Only lots that are out of the freezer (core ≤ −18 °C)', fzHidden: '{n} more lots are not out of the freezer yet', fzOut: 'out of freezer', fzCore: 'core', fzH: 'h', noLotsFz: 'No lot is out of the freezer yet', srcBulk: 'BULK မှ', lotTBulk: 'BULK lot ရွေးပါ', bulkSub: 'BULK lot များ ({n} ရက်)', noBulk: 'BULK မရှိ', bulkAt: 'BULK', bulkUsed: 'သုံးပြီး', fromBulk: 'BULK မှ · PC {d}', needRealOrder: 'BULK lot — Order အစစ် ထည့်ပါ',
     lotT: 'PC မှ lot ရွေးပါ', lotSub: 'PC Order ထည့်ပြီး lot များသာ ({n} ရက်)', find: 'Order / ကုန်ကြမ်း / Lot ရှာ', allOrders: 'Order အားလုံး',
-    loading: 'ဖွင့်နေသည်…', noLots: 'PC Order ထည့်ထားသော lot မရှိသေး', noMatch: 'ရှာမတွေ့', manual: '+ စနစ်တွင် မရှိ — ကိုယ်တိုင်ထည့်', lotsOffline: 'လိုင်းမရှိ — သိမ်းထားသည်ကို ပြသည်',
+    loading: 'ဖွင့်နေသည်…', ldBusy: 'ဖွင့်နေသည်… ခဏစောင့်', ldOk: 'ပြီး {t}', ldN: '{n} ခု', ldOld: 'အဟောင်း {t}', ldFail: 'မအောင်မြင်', ldRetry: 'ထပ်စမ်း', ldOff: 'လိုင်းမရှိ', noLots: 'PC Order ထည့်ထားသော lot မရှိသေး', noMatch: 'ရှာမတွေ့', manual: '+ စနစ်တွင် မရှိ — ကိုယ်တိုင်ထည့်', lotsOffline: 'လိုင်းမရှိ — သိမ်းထားသည်ကို ပြသည်',
     noOrder: 'PC Order မထည့်ရသေး', rcv: 'လက်ခံ', pcAt: 'PC', lotL: 'LOT',
     manualT: 'lot ကိုယ်တိုင်ထည့်', manualSub: 'PC တွင် ရှာမတွေ့မှသာ', item: 'ကုန်ကြမ်း', proc: 'Processing type', size: 'Size',
     rcvDate: 'လက်ခံရက်', pickOne: '— ရွေးပါ —', useManual: 'ဤ lot သုံး ›', sup: 'ပေးသွင်းသူ',
@@ -713,9 +720,10 @@ let todayAt = 0;
 function refreshToday(force) {
   if (!S.staff || (!force && Date.now() - todayAt < 30000)) return;
   todayAt = Date.now();
+  ldSet('today', { busy: true, err: '' }); render();
   api('pkToday', { staffId: S.staff.id, date: todayStr() }).then((j) => {
-    S.today = { date: todayStr(), checks: j.checks, totals: j.totals }; S.online = true; persist(); render();
-  }, (e) => { if (e.net) { S.online = false; render(); } });
+    S.today = { date: todayStr(), checks: j.checks, totals: j.totals }; S.online = true; ldSet('today', { busy: false, at: Date.now(), err: '' }); persist(); render();
+  }, (e) => { if (e.net) S.online = false; ldSet('today', { busy: false, err: e.net ? 'net' : (e.message || 'error') }); render(); });
 }
 let cfgAt = 0;
 /** ↻ asks the server for fresh lists (it normally answers from a 10-minute copy) — used once after a hard refresh */
@@ -726,14 +734,29 @@ function refreshConfig(force) {
   api('getConfig', { staffId: S.staff.id, fresh: wantFresh() }).then((j) => { S.cfg = j; S.online = true; persist(); render(); },
     (e) => { if (e.code === 'STAFF') { signOut(); toast(t().badId); return; } if (e.net) S.online = false; render(); });
 }
+/* ---- load status (Sal, 4 Dec 2026): "I need to know when it's loading and when it's complete" ----
+ * ldSet(key, state) records a list's state; loadBar(key) draws it: ⏳ loading · ✓ complete (time) · ✕ failed — tap to retry · no signal.
+ * Every status bar can be tapped to load again. */
+S.ld = S.ld || {};
+function ldSet(key, o) { S.ld[key] = Object.assign(S.ld[key] || {}, o); }
+function ldHM(ts) { const d = new Date(ts); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+function loadBar(key, n) {
+  const T = t(), s = S.ld[key] || {};
+  const old = s.at ? ' <small>· ' + fmt(T.ldOld, { t: ldHM(s.at) }) + '</small>' : '';
+  if (s.busy) return '<button class="ldbar busy" data-act="reload" data-v="' + esc(key) + '"><span class="spin"></span><span class="grow">' + T.ldBusy + (s.at ? old : '') + '</span></button>';
+  if (s.err === 'net') return '<button class="ldbar off" data-act="reload" data-v="' + esc(key) + '"><span>📵</span><span class="grow">' + T.ldOff + old + '</span><small>' + T.ldRetry + '</small></button>';
+  if (s.err) return '<button class="ldbar fail" data-act="reload" data-v="' + esc(key) + '"><span>✕</span><span class="grow">' + T.ldFail + ': ' + esc(s.err) + old + '</span><small>' + T.ldRetry + '</small></button>';
+  if (s.at) return '<button class="ldbar ok" data-act="reload" data-v="' + esc(key) + '"><span>✓</span><span class="grow">' + fmt(T.ldOk, { t: ldHM(s.at) }) + (n != null ? ' <small>· ' + fmt(T.ldN, { n: n }) + '</small>' : '') + '</span><small>↻</small></button>';
+  return '';
+}
 function loadLots(force) {
   if (!S.staff) return;
   const have = S.lots;
   if (have && have.date === todayStr() && !force && Date.now() - have.at < 60000) return;
-  S.lotsBusy = true; render();
+  S.lotsBusy = true; ldSet('lots', { busy: true, err: '' }); render();
   api('pkLots', { staffId: S.staff.id, date: todayStr() }).then((j) => {
-    S.lots = { lots: j.lots, frozenOnly: !!j.frozenOnly, hidden: j.hidden || 0, at: Date.now(), date: todayStr() }; S.lotsBusy = false; S.online = true; persist(); render();
-  }, (e) => { S.lotsBusy = false; if (e.net) S.online = false; else S.err = e.message; render(); });
+    S.lots = { lots: j.lots, frozenOnly: !!j.frozenOnly, hidden: j.hidden || 0, at: Date.now(), date: todayStr() }; S.lotsBusy = false; S.online = true; ldSet('lots', { busy: false, at: Date.now(), err: '' }); persist(); render();
+  }, (e) => { S.lotsBusy = false; if (e.net) S.online = false; ldSet('lots', { busy: false, err: e.net ? 'net' : (e.message || 'error') }); render(); });
 }
 
 /* ---------------- screens ---------------- */
@@ -809,7 +832,8 @@ function viewHome() {
   // WHAT IS WAITING comes first (Sal, 25 Nov 2026 — the done-list alone was confusing): lots out of the freezer with something still to pack
   const wait = (S.lots && S.lots.lots) || [];
   const lateN = wait.filter((l) => l.late).length;
-  if (S.lotsBusy && !S.lots) h += '<div class="card glass"><span class="sub"><span class="spin"></span> ' + T.loading + '</span></div>';
+  h += loadBar('lots', S.lots ? wait.length : null);
+  if (S.lotsBusy && !S.lots) h += '';   // the status bar above says "loading"
   else if (!wait.length) h += '<div class="card glass"><span class="sub" style="color:var(--green);font-weight:700;font-size:15px">' + T.waitNone + '</span></div>';
   else {
     h += '<div class="card glass" style="border:2px solid ' + (lateN ? 'var(--red)' : 'var(--amber)') + ';gap:6px"><div class="row"><b class="grow" style="font-size:17px">' + T.waitT + ' · ' + wait.length + ' ' + T.lotsU + '</b>' +
@@ -826,7 +850,7 @@ function viewHome() {
   } else {
     h += '<button class="dept main glass" data-act="start"><span class="ic">PK</span><span class="grow"><b style="font-size:18px">' + T.start + '</b><div class="sub">' + T.startSub + '</div></span><span style="font-size:26px;color:var(--accent)">›</span></button>';
   }
-  h += '<span class="lbl" style="font-size:15px;color:var(--ink)">' + T.doneList + '</span>';
+  h += '<span class="lbl" style="font-size:15px;color:var(--ink)">' + T.doneList + '</span>' + loadBar('today', S.today ? S.today.checks.length : null);
   if (!rows.length) h += '<div class="sub">' + T.none + '</div>';
   else {
     h += '<div class="tlist glass">' + rows.map((r) => {
@@ -875,10 +899,8 @@ function viewLot() {
     const ords = []; got.forEach((l) => l.orders.forEach((o) => { if (ords.indexOf(o) < 0) ords.push(o); }));
     if (ords.length) h += '<div class="fixes">' + ords.slice(0, 20).map((o) => '<button class="' + (cleanOrder(S.q) === o ? 'on' : '') + '" data-act="qorder" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
   }
-  if (S.lotsBusy && !got) h += '<div class="sub" style="text-align:center"><span class="spin"></span> ' + T.loading + '</div>';
-  else if (!got && !S.online) h += '<div class="note">' + T.lotsOffline + '</div>';
-  else if (got && !got.length) h += '<div class="sub" style="text-align:center">' + (fzOnly ? T.noLotsFz : T.noLots) + '</div>';
-  if (got && !S.online && got.length) h += '<div class="sub">' + T.lotsOffline + '</div>';
+  h += loadBar('lots', got ? got.length : null);
+  if (got && !got.length && !(S.ld.lots || {}).busy) h += '<div class="sub" style="text-align:center">' + (fzOnly ? T.noLotsFz : T.noLots) + '</div>';
   const shown = lotsShown();
   const lateN = (got || []).filter((l) => l.late).length;
   if (lateN) h += '<div class="note" style="color:var(--red);font-weight:800">' + fmt(T.lateN, { n: lateN }) + '</div>';
@@ -903,9 +925,8 @@ function viewBulkList() {
   const T = t();
   const b = S.bulk;
   let h = '<div class="fadein">';
-  if (S.bulkBusy && !b) h += '<div class="sub" style="text-align:center"><span class="spin"></span> ' + T.loading + '</div>';
-  else if (!b && !S.online) h += '<div class="note">' + T.lotsOffline + '</div>';
-  else if (b && !b.lots.length) h += '<div class="sub" style="text-align:center">' + T.noBulk + '</div>';
+  h += loadBar('bulk', b ? b.lots.length : null);
+  if (b && !b.lots.length && !(S.ld.bulk || {}).busy) h += '<div class="sub" style="text-align:center">' + T.noBulk + '</div>';
   if (b) b.lots.forEach((l) => {
     const on = S.c.bulkFrom && S.c.bulkFrom.pcId === l.pcId;
     h += '<div class="lotc glass' + (on ? ' on' : '') + '"><button class="lline" style="border-top:0" data-act="pickbulk" data-k="' + esc(l.key) + '"><span class="grow"><span class="lotno" style="display:inline-block;margin-bottom:4px;font-size:15px">Lot ' + esc(l.lot) + '</span><br><b style="font-size:17px">' + lotTitle(l) + '</b>' +
@@ -924,10 +945,10 @@ const bulkDays = () => Number(S.cfg && S.cfg.pc && S.cfg.pc.settings && S.cfg.pc
 function loadBulk(force) {
   if (!S.staff) return;
   if (S.bulk && !force && Date.now() - S.bulk.at < 60000) return;
-  S.bulkBusy = true; render();
+  S.bulkBusy = true; ldSet('bulk', { busy: true, err: '' }); render();
   api('pkBulk', { staffId: S.staff.id, date: todayStr() }).then((j) => {
-    S.bulk = { lots: j.lots || [], at: Date.now() }; S.bulkBusy = false; S.online = true; persist(); render();
-  }, (e) => { S.bulkBusy = false; if (e.net) S.online = false; else S.err = e.message; render(); });
+    S.bulk = { lots: j.lots || [], at: Date.now() }; S.bulkBusy = false; S.online = true; ldSet('bulk', { busy: false, at: Date.now(), err: '' }); persist(); render();
+  }, (e) => { S.bulkBusy = false; if (e.net) S.online = false; ldSet('bulk', { busy: false, err: e.net ? 'net' : (e.message || 'error') }); render(); });
 }
 
 function viewManual() {
@@ -1392,6 +1413,7 @@ const ACT = {
   home: () => go('home'),
   pkdate: (el) => { S.pkDate = el.dataset.v; S.err = ''; render(); },
   picktrim: (el) => { S.c.trim = S.c.trim === el.dataset.v ? '' : el.dataset.v; S.err = ''; render(); },
+  reload: (el) => { const k = el.dataset.v; if ((S.ld[k] || {}).busy) return; if (k === 'bulk') loadBulk(true); else if (k === 'today') refreshToday(true); else loadLots(true); },
   qorder: (el) => { S.q = cleanOrder(S.q) === el.dataset.v ? '' : el.dataset.v; render(); },
   lotsrc: (el) => { S.lotSrc = el.dataset.v; S.err = ''; render(); if (S.lotSrc === 'bulk') loadBulk(true); else loadLots(true); },
   pickbulk: (el) => {
