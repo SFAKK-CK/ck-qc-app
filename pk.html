@@ -367,7 +367,7 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
  * The lot is picked from the PC checks (PC wrote which ORDER each RM lot goes to); the order can be changed here.
  * ===================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbybeQ__NUkoXECXSSgvjz5532HyLaYjtess_2Udrnf8z8XkqeN9YsHDj8GgXN6gy6D5/exec';
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const HOME_URL = 'index.html';           // main menu (RM app) — same folder on GitHub
 const HAND_KEY = 'ckqc.hand';             // one-time hand-over of the signed-in staff between the pages (same tab)
 const DEMO = API_URL.indexOf('PASTE_') === 0 || /[?&]demo=1/.test(location.search);
@@ -384,7 +384,8 @@ const SIZE_N = 5;
 /* ---------------- words (Thai main · English · Myanmar draft) ---------------- */
 const L = {
   th: {
-    ldSlowBusy: 'server ช้า — กำลังโหลด… รอสักครู่', ldSlow: 'server ตอบช้า — ยังโหลดไม่เสร็จ', bulkSearch: 'ค้นหา BULK — Lot, รหัส SCK, ปลา, ขนาด, ผู้ขาย หรือวันที่ (เช่น 20/11)', bulkHint: 'พิมพ์เพื่อค้นหา ({n} ล็อต BULK ใน {d} วันล่าสุด)', bulkNone: 'ไม่พบ BULK ที่ตรงกับ "{q}"', bulkFound: 'พบ {n} ล็อต',
+    stockAt: 'บรรจุเป็น SCK เมื่อ',
+    ldSlowBusy: 'server ช้า — กำลังโหลด… รอสักครู่', ldSlow: 'server ตอบช้า — ยังโหลดไม่เสร็จ', bulkSearch: 'พิมพ์รหัส SCK เช่น 261203-02', bulkHint: 'พิมพ์รหัส SCK เพื่อค้นหา ({n} ล็อต SCK)', bulkNone: 'ไม่พบรหัส SCK "{q}"', bulkFound: 'พบ {n} ล็อต',
     pk: 'ตรวจสอบคุณภาพ Packing', pkShort: 'บรรจุ (PK)', branch: 'สาขาสมุทรปราการ', steps: ['ล็อต', 'ตรวจ'],
     welcome: 'ยินดีต้อนรับ', loginSub: 'กรอกรหัสพนักงาน 7 หลัก', loginHint: 'รหัสเดียวกับ QC webpage · ใส่ทุกครั้งที่เปิดแอป', enter: 'เข้าสู่ระบบ', checking: 'กำลังตรวจ…',
     badId: 'ไม่พบรหัสพนักงานนี้', needNet: 'ต้องต่ออินเทอร์เน็ตในการเข้าใช้ครั้งแรกของเครื่องนี้', signOut: 'ออก', outDraft: 'ยังมีการตรวจที่ยังไม่บันทึก — กด ออก อีกครั้งเพื่อทิ้งและออก',
@@ -394,7 +395,7 @@ const L = {
     todayList: 'ตรวจแล้ววันนี้', none: 'ยังไม่มีการตรวจวันนี้', pendingT: 'รอส่ง', pendingSub: 'บันทึกไว้ในเครื่องแล้ว แอปส่งเองเมื่อมีสัญญาณ', sendNow: 'ส่งตอนนี้',
     failedSend: 'ระบบไม่รับ', reopen: 'เปิดแก้ไข', finishFirst: 'บันทึกหรือทิ้งการตรวจที่ทำค้างก่อน',
     reportBad: 'ข้อมูลเข้าระบบแล้ว แต่ไฟล์รายงานรายวันอัปเดตไม่ได้ — แจ้งหัวหน้า QC (ระบบส่งอีเมลแจ้งแล้ว)', reportBadT: 'ไฟล์รายงานมีปัญหา', hide: 'ซ่อน',
-    srcPc: 'ล็อตจาก PC', srcFz: 'ล็อตที่ออกฟรีซแล้ว', fzOnly: 'เฉพาะล็อตที่ออกฟรีซแล้ว (ใจกลาง ≤ −18 °C)', fzHidden: 'อีก {n} ล็อตยังไม่ออกฟรีซ — บันทึกออกฟรีซในหน้า แช่แข็ง ก่อน', fzOut: 'ออกฟรีซ', fzCore: 'ใจกลาง', fzH: 'ชม.', noLotsFz: 'ยังไม่มีล็อตที่ออกฟรีซแล้ว — บันทึกออกฟรีซในหน้า แช่แข็ง ก่อน', srcBulk: 'จาก BULK', lotTBulk: 'เลือกล็อต BULK', bulkSub: 'ล็อตที่ PC ตัดแต่งเป็น BULK ไว้ ({n} วันล่าสุด) — บรรจุให้ Order จริง', noBulk: 'ไม่มีล็อต BULK', bulkAt: 'BULK เมื่อ', bulkUsed: 'ใช้แล้วกับ', fromBulk: 'จาก BULK · PC {d}', needRealOrder: 'ล็อตจาก BULK — ใส่ Order จริง',
+    srcPc: 'ล็อตจาก PC', srcFz: 'ล็อตที่ออกฟรีซแล้ว', fzOnly: 'เฉพาะล็อตที่ออกฟรีซแล้ว (ใจกลาง ≤ −18 °C)', fzHidden: 'อีก {n} ล็อตยังไม่ออกฟรีซ — บันทึกออกฟรีซในหน้า แช่แข็ง ก่อน', fzOut: 'ออกฟรีซ', fzCore: 'ใจกลาง', fzH: 'ชม.', noLotsFz: 'ยังไม่มีล็อตที่ออกฟรีซแล้ว — บันทึกออกฟรีซในหน้า แช่แข็ง ก่อน', srcBulk: 'จาก SCK', lotTBulk: 'เลือกล็อต SCK', bulkSub: 'ล็อตที่ PC ตัดแต่งเป็น SCK ไว้ ({n} วันล่าสุด) — บรรจุให้ Order จริง', noBulk: 'ไม่มีล็อต SCK', bulkAt: 'SCK เมื่อ', bulkUsed: 'ใช้แล้วกับ', fromBulk: 'จาก SCK · PC {d}', needRealOrder: 'ล็อตจาก SCK — ใส่ Order จริง',
     lotT: 'เลือกล็อตจาก PC', lotSub: 'เฉพาะล็อตที่ PC ใส่ Order แล้ว ({n} วันล่าสุด) · แตะ Order เพื่อเลือกทั้งล็อตและ Order', find: 'ค้นหา Order / ชื่อวัตถุดิบ / Lot', allOrders: 'ทุก Order',
     loading: 'กำลังโหลดล็อต…', ldBusy: 'กำลังโหลด… รอสักครู่', ldOk: 'โหลดครบแล้ว {t}', ldN: '{n} รายการ', ldOld: 'ข้อมูลเดิม {t}', ldFail: 'โหลดไม่สำเร็จ', ldRetry: 'แตะเพื่อลองใหม่', ldOff: 'ไม่มีสัญญาณ', noLots: 'ยังไม่มีล็อตที่ PC ใส่ Order — ให้ PC ตรวจและใส่ Order ก่อน', noMatch: 'ไม่พบล็อตที่ตรงกับคำค้น', manual: '+ ไม่พบในระบบ — กรอกเอง', lotsOffline: 'ไม่มีสัญญาณ — แสดงรายการที่โหลดไว้',
     noOrder: 'PC ยังไม่ใส่ Order', rcv: 'รับ', pcAt: 'PC', lotL: 'LOT',
@@ -419,7 +420,8 @@ const L = {
     gmOnly: 'ยกเลิกได้เฉพาะ GM — ให้ GM เข้าสู่ระบบด้วยรหัสของตัวเองเพื่อยกเลิก', g: 'g'
   },
   en: {
-    ldSlowBusy: 'Server is slow — still loading…', ldSlow: 'Server is slow — not loaded yet', bulkSearch: 'Search BULK — lot, SCK code, fish, size, supplier or date (e.g. 20/11)', bulkHint: 'Type to search ({n} BULK lots in the last {d} days)', bulkNone: 'No BULK lot matches "{q}"', bulkFound: '{n} lots found',
+    stockAt: 'Packed as SCK on',
+    ldSlowBusy: 'Server is slow — still loading…', ldSlow: 'Server is slow — not loaded yet', bulkSearch: 'Type the SCK code, e.g. 261203-02', bulkHint: 'Type an SCK code to search ({n} SCK lots)', bulkNone: 'No SCK lot matches "{q}"', bulkFound: '{n} lots found',
     pk: 'Packing quality check', pkShort: 'Packing (PK)', branch: 'Samut Prakan', steps: ['Lot', 'Check'],
     welcome: 'Welcome', loginSub: 'Enter your 7-digit staff ID', loginHint: 'Same ID as the QC webpage · every time the app opens', enter: 'Sign in', checking: 'Checking…',
     badId: 'Staff ID not found', needNet: 'The first sign-in on this phone needs internet', signOut: 'Sign out', outDraft: 'Unsaved check — tap Sign out again to discard it',
@@ -429,7 +431,7 @@ const L = {
     todayList: 'Checked today', none: 'No checks yet today', pendingT: 'Waiting to send', pendingSub: 'Saved on this phone; sends itself when there is signal', sendNow: 'Send now',
     failedSend: 'Refused', reopen: 'Open to fix', finishFirst: 'Save or discard the open check first',
     reportBad: 'Saved in the system, but the daily report file could not be updated — tell the QC lead (an email alert was sent)', reportBadT: 'Report file problem', hide: 'Hide',
-    srcPc: 'Lots from PC', srcFz: 'Lots out of the freezer', fzOnly: 'Only lots that are out of the freezer (core ≤ −18 °C)', fzHidden: '{n} more lots are not out of the freezer yet — record them out on the Freezing screen first', fzOut: 'out of freezer', fzCore: 'core', fzH: 'h', noLotsFz: 'No lot is out of the freezer yet — record it out on the Freezing screen first', srcBulk: 'From BULK', lotTBulk: 'Pick a BULK lot', bulkSub: 'Lots PC processed as BULK (last {n} days) — pack them for a real order', noBulk: 'No BULK lots', bulkAt: 'BULK on', bulkUsed: 'already used for', fromBulk: 'From BULK · PC {d}', needRealOrder: 'Lot from BULK — enter the real order',
+    srcPc: 'Lots from PC', srcFz: 'Lots out of the freezer', fzOnly: 'Only lots that are out of the freezer (core ≤ −18 °C)', fzHidden: '{n} more lots are not out of the freezer yet — record them out on the Freezing screen first', fzOut: 'out of freezer', fzCore: 'core', fzH: 'h', noLotsFz: 'No lot is out of the freezer yet — record it out on the Freezing screen first', srcBulk: 'From SCK', lotTBulk: 'Pick an SCK lot', bulkSub: 'Lots PC processed as SCK (last {n} days) — pack them for a real order', noBulk: 'No SCK lots', bulkAt: 'SCK on', bulkUsed: 'already used for', fromBulk: 'From SCK · PC {d}', needRealOrder: 'Lot from SCK — enter the real order',
     lotT: 'Pick the lot from PC', lotSub: 'Only lots PC has given an order (last {n} days) · tap an order to pick the lot and the order', find: 'Search order / item / lot', allOrders: 'All orders',
     loading: 'Loading lots…', ldBusy: 'Loading… please wait', ldOk: 'Loaded {t}', ldN: '{n} items', ldOld: 'old data {t}', ldFail: 'Load failed', ldRetry: 'tap to retry', ldOff: 'No signal', noLots: 'No lot with an order from PC yet — PC must check it and enter the order first', noMatch: 'No lot matches the search', manual: '+ Not in the system — enter by hand', lotsOffline: 'No signal — showing saved lots',
     noOrder: 'PC gave no order', rcv: 'recv', pcAt: 'PC', lotL: 'LOT',
@@ -454,7 +456,8 @@ const L = {
     gmOnly: 'Only a GM can cancel — the GM signs in with their own ID', g: 'g'
   },
   my: {
-    ldSlowBusy: 'ဆာဗာ နှေးနေသည် — ဖွင့်နေဆဲ…', ldSlow: 'ဆာဗာ နှေးနေသည် — မဖွင့်ရသေး', bulkSearch: 'BULK ရှာရန် — Lot, SCK, ငါး, အရွယ်, ရက်စွဲ', bulkHint: 'ရှာရန် ရိုက်ပါ ({n} lot · {d} ရက်)', bulkNone: '"{q}" မတွေ့ပါ', bulkFound: '{n} lot တွေ့သည်',
+    stockAt: 'SCK ထုပ်ပိုး',
+    ldSlowBusy: 'ဆာဗာ နှေးနေသည် — ဖွင့်နေဆဲ…', ldSlow: 'ဆာဗာ နှေးနေသည် — မဖွင့်ရသေး', bulkSearch: 'SCK ကုဒ် ရိုက်ပါ ဥပမာ 261203-02', bulkHint: 'ရှာရန် ရိုက်ပါ ({n} lot · {d} ရက်)', bulkNone: '"{q}" မတွေ့ပါ', bulkFound: '{n} lot တွေ့သည်',
     pk: 'Packing အရည်အသွေး စစ်ဆေး', pkShort: 'PK', branch: 'Samut Prakan', steps: ['Lot', 'စစ်'],
     welcome: 'ကြိုဆိုပါသည်', loginSub: 'ဝန်ထမ်း နံပါတ် ၇ လုံး', loginHint: 'QC webpage နှင့် နံပါတ်တူ · ဖွင့်တိုင်း ထည့်ပါ', enter: 'ဝင်ရန်', checking: 'စစ်နေသည်…',
     badId: 'ဝန်ထမ်းနံပါတ် မတွေ့ပါ', needNet: 'ပထမဆုံး ဝင်ရန် အင်တာနက် လိုသည်', signOut: 'ထွက်', outDraft: 'မသိမ်းရသေး — ထွက်ရန် ထပ်နှိပ်ပါ',
@@ -464,7 +467,7 @@ const L = {
     todayList: 'ယနေ့ စစ်ပြီး', none: 'ယနေ့ မစစ်ရသေး', pendingT: 'ပို့ရန်', pendingSub: 'ဖုန်းတွင် သိမ်းပြီး', sendNow: 'ယခု ပို့',
     failedSend: 'လက်မခံ', reopen: 'ပြင်ရန် ဖွင့်', finishFirst: 'ဖွင့်ထားသည်ကို အရင် သိမ်း/ဖျက်ပါ',
     reportBad: 'စနစ်ထဲ သိမ်းပြီး၊ အစီရင်ခံစာ မပြင်နိုင် — QC ခေါင်းဆောင်ကို ပြောပါ', reportBadT: 'အစီရင်ခံစာ ပြဿနာ', hide: 'ဝှက်',
-    srcPc: 'PC lot', srcFz: 'အအေးခဲပြီး lot', fzOnly: 'Only lots that are out of the freezer (core ≤ −18 °C)', fzHidden: '{n} more lots are not out of the freezer yet', fzOut: 'out of freezer', fzCore: 'core', fzH: 'h', noLotsFz: 'No lot is out of the freezer yet', srcBulk: 'BULK မှ', lotTBulk: 'BULK lot ရွေးပါ', bulkSub: 'BULK lot များ ({n} ရက်)', noBulk: 'BULK မရှိ', bulkAt: 'BULK', bulkUsed: 'သုံးပြီး', fromBulk: 'BULK မှ · PC {d}', needRealOrder: 'BULK lot — Order အစစ် ထည့်ပါ',
+    srcPc: 'PC lot', srcFz: 'အအေးခဲပြီး lot', fzOnly: 'Only lots that are out of the freezer (core ≤ −18 °C)', fzHidden: '{n} more lots are not out of the freezer yet', fzOut: 'out of freezer', fzCore: 'core', fzH: 'h', noLotsFz: 'No lot is out of the freezer yet', srcBulk: 'SCK မှ', lotTBulk: 'SCK lot ရွေးပါ', bulkSub: 'SCK lot များ ({n} ရက်)', noBulk: 'SCK မရှိ', bulkAt: 'SCK', bulkUsed: 'သုံးပြီး', fromBulk: 'SCK မှ · PC {d}', needRealOrder: 'SCK lot — Order အစစ် ထည့်ပါ',
     lotT: 'PC မှ lot ရွေးပါ', lotSub: 'PC Order ထည့်ပြီး lot များသာ ({n} ရက်)', find: 'Order / ကုန်ကြမ်း / Lot ရှာ', allOrders: 'Order အားလုံး',
     loading: 'ဖွင့်နေသည်…', ldBusy: 'ဖွင့်နေသည်… ခဏစောင့်', ldOk: 'ပြီး {t}', ldN: '{n} ခု', ldOld: 'အဟောင်း {t}', ldFail: 'မအောင်မြင်', ldRetry: 'ထပ်စမ်း', ldOff: 'လိုင်းမရှိ', noLots: 'PC Order ထည့်ထားသော lot မရှိသေး', noMatch: 'ရှာမတွေ့', manual: '+ စနစ်တွင် မရှိ — ကိုယ်တိုင်ထည့်', lotsOffline: 'လိုင်းမရှိ — သိမ်းထားသည်ကို ပြသည်',
     noOrder: 'PC Order မထည့်ရသေး', rcv: 'လက်ခံ', pcAt: 'PC', lotL: 'LOT',
@@ -550,7 +553,7 @@ const stockCodes = () => (pkCfg().stock || ['SCK']).map(cleanOrder);
 const isStock = (o) => { o = cleanOrder(o); return !!o && stockCodes().some((c) => o === c || o.indexOf(c + '-') === 0); };
 const isBulk = (o) => cleanOrder(o) === 'BULK' || isStock(o);
 /** the carton code the server will store: SCK + lot — written / printed on the sticker beside the carton (Sal, 26 Nov 2026) */
-const stockCode = (o, lot) => (stockCodes().indexOf(cleanOrder(o)) >= 0 && String(lot || '').trim() ? cleanOrder(o) + '-' + String(lot).trim() : cleanOrder(o));
+const stockCode = (o, lot) => { o = cleanOrder(o) === 'BULK' ? stockCodes()[0] || 'SCK' : cleanOrder(o); return stockCodes().indexOf(o) >= 0 && String(lot || '').trim() ? o + '-' + String(lot).trim() : o; };   // BULK → SCK (Sal, 7 Dec 2026)
 const pkCfg = () => (S.cfg && S.cfg.pk) || (DEMO ? DEMO_CFG.pk : EMPTY_PK);
 const rmFish = () => ((S.cfg && S.cfg.rm && S.cfg.rm.fish) || (DEMO ? DEMO_CFG.rm.fish : [])).map((f) => f.name);
 const rmProcs = () => (S.cfg && S.cfg.rm && S.cfg.rm.procs) || ['WR', 'G', 'GS', 'GGS', 'FC', 'CLN', 'SO', 'OTHER'];
@@ -943,7 +946,7 @@ function viewBulkList() {
   // search only, the same as PC (Sal, 5 Dec 2026): no list until something is typed — lot, SCK code, fish, size, supplier or date
   const q = String(S.bulkQ || '').trim().toUpperCase();
   h += '<label class="tile" style="height:auto;min-height:56px"><input data-on="bulkq" value="' + esc(S.bulkQ || '') + '" placeholder="' + esc(T.bulkSearch) + '" autocomplete="off" style="text-transform:none;font:600 16px inherit" aria-label="' + esc(T.bulkSearch) + '"></label>';
-  const hay = (l) => [l.lot, 'LOT ' + l.lot, l.code || '', l.item, l.size, l.item + ' ' + l.size, String(l.sup || ''), ddmm(l.rmDate), ddmm(l.pcDate), l.rmDate, l.pcDate].concat(l.used || []).join(' | ').toUpperCase();
+  const hay = (l) => String(l.code || '').toUpperCase();   // SCK code only (Sal, 5 Dec 2026: staff write SCK, never BULK — e.g. 261203-02 finds SCK-S-261203-02)
   const hits = b && q ? b.lots.filter((l) => q.split(/\s+/).every((w) => hay(l).indexOf(w) >= 0)) : [];
   if (b && !q && b.lots.length) h += '<div class="sub" style="text-align:center">' + fmt(T.bulkHint, { n: b.lots.length, d: bulkDays() }) + '</div>';
   else if (b && q && !hits.length) h += '<div class="sub" style="text-align:center">' + fmt(T.bulkNone, { q: esc(S.bulkQ.trim()) }) + '</div>';
@@ -952,14 +955,14 @@ function viewBulkList() {
     const on = S.c.bulkFrom && S.c.bulkFrom.pcId === l.pcId;
     h += '<div class="lotc glass' + (on ? ' on' : '') + '"><button class="lline" style="border-top:0" data-act="pickbulk" data-k="' + esc(l.key) + '"><span class="grow"><span class="lotno" style="display:inline-block;margin-bottom:4px;font-size:15px">Lot ' + esc(l.lot) + '</span><br><b style="font-size:17px">' + lotTitle(l) + '</b>' +
       '<div class="sub">' + T.fromRm + ' ' + esc(l.item) + ' ' + esc(l.size) + ' · ' + T.rcv + ' ' + ddmm(l.rmDate) + ' · ' + esc(String(l.sup || '').split(' / ')[0]) + '</div>' +
-      '<div class="sub" style="color:var(--accent);font-weight:700">' + T.bulkAt + ' ' + ddmm(l.pcDate) + ' ' + esc(l.pcTime) + (l.used && l.used.length ? ' · ' + T.bulkUsed + ' ' + l.used.map(esc).join(', ') : '') + '</div></span><span class="go">›</span></button></div>';
+      '<div class="sub" style="color:var(--accent);font-weight:700">' + esc(l.code || '') + ' · ' + (l.src === 'PK' ? T.stockAt : T.bulkAt) + ' ' + ddmm(l.pcDate) + ' ' + esc(l.pcTime) + (l.used && l.used.length ? ' · ' + T.bulkUsed + ' ' + l.used.map(esc).join(', ') : '') + '</div></span><span class="go">›</span></button></div>';
   });
   return h + '</div>';
 }
 /** title = fish · processing type(s) still to pack (blue) → order(s) — the RM item moves to the sub-line (Sal, 25 Nov 2026) */
 function lotTitle(l) {
   const tr = (l.pend && l.pend.length ? l.pend.map((p) => p.trim) : (l.types || []).map((x) => x.code)).filter((x, i, a) => x && a.indexOf(x) === i);
-  const ords = l.orders && l.orders.length ? l.orders : (l.used && l.used.length ? l.used : [l.code || 'BULK']);   // a stock lot shows its carton code (SCK-<lot>)
+  const ords = l.orders && l.orders.length ? l.orders : (l.used && l.used.length ? l.used : [l.code || 'SCK']);   // a stock lot shows its carton code (SCK-<lot>)
   return esc(String(l.item || '').split('-')[0]) + (tr.length ? ' <span style="color:var(--accent)">' + esc(tr.join(' + ')) + '</span>' : '') + ' → ' + esc(ords.join(', '));
 }
 const bulkDays = () => Number(S.cfg && S.cfg.pc && S.cfg.pc.settings && S.cfg.pc.settings.BULK_DAYS) || 60;
@@ -1335,7 +1338,7 @@ function saveCheck() {
   const e = evalCheck(c);
   if (!e.ok) { S.err = e.why.join(' · '); return render(); }
   const ord = cleanOrder(c.order);
-  const pcOrder = c.bulkFrom ? (c.bulkFrom.code || 'BULK') : c.pcOrders.indexOf(ord) >= 0 ? ord : c.pcPick || c.pcOrders.join(' / ');   // changed here → keep the PC order it was picked from
+  const pcOrder = c.bulkFrom ? (c.bulkFrom.code || 'SCK') : c.pcOrders.indexOf(ord) >= 0 ? ord : c.pcPick || c.pcOrders.join(' / ');   // changed here → keep the PC order it was picked from
   const rec = {
     id: c.id, date: todayStr(), time: nowHM(), order: ord, pcOrder: pcOrder, orderWhy: orderDiffers(c) ? String(c.orderWhy || '').trim() : '', bulkFrom: c.bulkFrom || null, code: cleanOrder(c.code), item: c.item, size: c.size, rmDate: c.rmDate, lot: c.lot, sup: c.sup,
     rmId: c.rmId, rmLine: c.rmLine, pcId: c.pcId, trim: c.trim || '', sizes: c.sizes.slice(), prodDate: c.prodDate, expDate: c.expDate, checks: Object.assign({}, c.checks),
@@ -1443,7 +1446,7 @@ const ACT = {
     const fish = String(l.item).split('-')[0], proc = String(l.item).split('-').slice(1).join('-');
     // packed from a BULK lot: same RM truck + line, the BULK check as the PC link, a real order to type
     Object.assign(S.c, { key: 'B|' + l.key, rmId: l.rmId, rmLine: l.rmLine, pcId: l.pcId, rmDate: l.rmDate, lot: l.lot, sup: l.sup, item: l.item, fish: fish, proc: proc, size: l.size, manual: false,
-      pcOrders: [], pcPick: '', bulkFrom: { pcId: l.pcId, pcDate: l.pcDate, code: l.code || 'BULK' }, pcTypes: (l.types || []).map((x) => x.code) });
+      pcOrders: [], pcPick: '', bulkFrom: { pcId: l.pcId, pcDate: l.pcDate, code: l.code || 'SCK' }, pcTypes: (l.types || []).map((x) => x.code) });
     S.c.trim = S.c.pcTypes.length === 1 ? S.c.pcTypes[0] : '';
     if (isBulk(S.c.order)) S.c.order = '';
     go('check');
