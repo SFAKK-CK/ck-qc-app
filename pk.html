@@ -367,7 +367,7 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
  * The lot is picked from the PC checks (PC wrote which ORDER each RM lot goes to); the order can be changed here.
  * ===================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbybeQ__NUkoXECXSSgvjz5532HyLaYjtess_2Udrnf8z8XkqeN9YsHDj8GgXN6gy6D5/exec';
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.10.1';
 const HOME_URL = 'index.html';           // main menu (RM app) — same folder on GitHub
 const HAND_KEY = 'ckqc.hand';             // one-time hand-over of the signed-in staff between the pages (same tab)
 const DEMO = API_URL.indexOf('PASTE_') === 0 || /[?&]demo=1/.test(location.search);
@@ -384,6 +384,7 @@ const SIZE_N = 5;
 /* ---------------- words (Thai main · English · Myanmar draft) ---------------- */
 const L = {
   th: {
+    badOrderFmt: 'รูปแบบ Order ไม่ถูกต้อง — ใช้แบบใบโหลดตู้ เช่น KBT-1/M, IM/ABT016 หรือ SCK{g}', orderGuess: ' · หมายถึง {s} ?',
     stockAt: 'บรรจุเป็น SCK เมื่อ',
     ldSlowBusy: 'server ช้า — กำลังโหลด… รอสักครู่', ldSlow: 'server ตอบช้า — ยังโหลดไม่เสร็จ', bulkSearch: 'พิมพ์รหัส SCK เช่น 261203-02', bulkHint: 'พิมพ์รหัส SCK เพื่อค้นหา ({n} ล็อต SCK)', bulkNone: 'ไม่พบรหัส SCK "{q}"', bulkFound: 'พบ {n} ล็อต',
     pk: 'ตรวจสอบคุณภาพ Packing', pkShort: 'บรรจุ (PK)', branch: 'สาขาสมุทรปราการ', steps: ['ล็อต', 'ตรวจ'],
@@ -420,6 +421,7 @@ const L = {
     gmOnly: 'ยกเลิกได้เฉพาะ GM — ให้ GM เข้าสู่ระบบด้วยรหัสของตัวเองเพื่อยกเลิก', g: 'g'
   },
   en: {
+    badOrderFmt: 'Order format: use the loading format, e.g. KBT-1/M, IM/ABT016 or SCK{g}', orderGuess: ' · did you mean {s}?',
     stockAt: 'Packed as SCK on',
     ldSlowBusy: 'Server is slow — still loading…', ldSlow: 'Server is slow — not loaded yet', bulkSearch: 'Type the SCK code, e.g. 261203-02', bulkHint: 'Type an SCK code to search ({n} SCK lots)', bulkNone: 'No SCK lot matches "{q}"', bulkFound: '{n} lots found',
     pk: 'Packing quality check', pkShort: 'Packing (PK)', branch: 'Samut Prakan', steps: ['Lot', 'Check'],
@@ -456,6 +458,7 @@ const L = {
     gmOnly: 'Only a GM can cancel — the GM signs in with their own ID', g: 'g'
   },
   my: {
+    badOrderFmt: 'Order ပုံစံ — KBT-1/M, IM/ABT016 သို့ SCK{g}', orderGuess: ' · {s} ?',
     stockAt: 'SCK ထုပ်ပိုး',
     ldSlowBusy: 'ဆာဗာ နှေးနေသည် — ဖွင့်နေဆဲ…', ldSlow: 'ဆာဗာ နှေးနေသည် — မဖွင့်ရသေး', bulkSearch: 'SCK ကုဒ် ရိုက်ပါ ဥပမာ 261203-02', bulkHint: 'ရှာရန် ရိုက်ပါ ({n} lot · {d} ရက်)', bulkNone: '"{q}" မတွေ့ပါ', bulkFound: '{n} lot တွေ့သည်',
     pk: 'Packing အရည်အသွေး စစ်ဆေး', pkShort: 'PK', branch: 'Samut Prakan', steps: ['Lot', 'စစ်'],
@@ -575,6 +578,11 @@ function newId() {
 /** ORDER / CODE: Latin capitals, Thai, digits, spaces and - / . ( ) # & + (max 40) — words such as BULK or ขายส่ง are fine (Sal, 11 Nov 2026). Same rule as the server */
 const orderChars = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9\u0E00-\u0E7F ()#&+\/._-]/g, '').replace(/\s+/g, ' ').slice(0, 40);
 const cleanOrder = (v) => orderChars(v).trim();
+/** order names in the container-loading format (Sal, 7 Dec 2026): CUS-1/M · IM/ABT016 · or SCK — same rule as the server */
+const orderFmtOk = (o) => { o = cleanOrder(o); return isBulk(o) || /^[A-Z]{2,5}-\d{1,2}\/[A-Z]{1,2}$/.test(o) || /^IM\/[A-Z]{2,5}\d{2,4}$/.test(o); };
+/** a likely meaning for an old-style order: KBT/13 → KBT-1/M · KOL12/L → KOL-1/L (shown as a hint, never changed by itself) */
+const orderGuess = (o) => { o = cleanOrder(o); let m = /^([A-Z]{2,5})\s*\/\s*(\d{1,2})$/.exec(o); if (m && +m[2] >= 1 && +m[2] <= 26) return m[1] + '-1/' + String.fromCharCode(64 + +m[2]);
+  m = /^([A-Z]{2,5})\s*-?\s*\d{0,2}\s*\/\s*([A-Z])$/.exec(o); if (m) return m[1] + '-1/' + m[2]; return ''; };
 const allOk = () => ({ std: 'ok', seal: 'ok', bag: 'ok', box: 'ok', strap: 'ok', sack: 'ok', stk: 'ok', stick: 'ok' });
 function blankCheck() {
   return { id: newId(), date: todayStr(), key: '', rmId: '', rmLine: '', pcId: '', rmDate: '', lot: '', sup: '', item: '', fish: '', proc: 'WR', size: '', manual: false, trim: '', pcTypes: [],
@@ -619,6 +627,7 @@ function evalCheck(c) {
   if (!c.lot || !c.item) why.push('lot');
   if (!cleanOrder(c.order)) why.push(T.needOrder);
   else if (c.bulkFrom && (cleanOrder(c.order) === 'BULK' || isStock(c.order))) why.push(T.needRealOrder);
+  else if (!orderFmtOk(c.order) && (c.pcOrders || []).indexOf(cleanOrder(c.order)) < 0) why.push(fmt(T.badOrderFmt, { g: orderGuess(c.order) ? fmt(T.orderGuess, { s: orderGuess(c.order) }) : '' }));   // an order PC already gave the lot still packs
   else if (orderDiffers(c) && !c.orderMoved) why.push(T.needMove);   // PK is the final order (Sal, 26 Nov 2026): a lot packed to another order than PC's is a deliberate move — confirmed with a reason
   if (got.length < SIZE_N) why.push(T.needSizes);
   if (!c.prodDate) why.push(T.needProd);

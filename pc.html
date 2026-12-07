@@ -366,7 +366,7 @@ h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
  * Same look, motion, number pad, offline outbox and server as the RM app. Opened from the RM home page (no second login).
  * ===================================================================== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbybeQ__NUkoXECXSSgvjz5532HyLaYjtess_2Udrnf8z8XkqeN9YsHDj8GgXN6gy6D5/exec';
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.10.1';
 const HOME_URL = 'index.html';           // main menu (RM app) — same folder on GitHub
 const HAND_KEY = 'ckqc.hand';             // one-time hand-over of the signed-in staff between index.html and pc.html (same tab)
 const DEMO = API_URL.indexOf('PASTE_') === 0 || /[?&]demo=1/.test(location.search);
@@ -380,6 +380,7 @@ const visceraFish = (fish) => ((pcCfg().settings && pcCfg().settings.VISCERA_FIS
 /* ---------------- words (Thai main · English · Myanmar draft) ---------------- */
 const L = {
   th: {
+    badOrderFmt: 'รูปแบบ Order ไม่ถูกต้อง — ใช้แบบใบโหลดตู้ เช่น KBT-1/M, IM/ABT016 หรือ SCK{g}', orderGuess: ' · หมายถึง {s} ?',
     stockAt: 'บรรจุเป็น SCK เมื่อ',
     pc: 'ตรวจสอบคุณภาพ PC', pcShort: 'แปรรูป (PC)', pcSub: 'อุณหภูมิหลังชั่ง · น้ำหนักก่อน/หลังตัดแต่ง', branch: 'สาขาสมุทรปราการ', steps: ['ล็อต', 'ตรวจ'],
     welcome: 'ยินดีต้อนรับ', loginSub: 'กรอกรหัสพนักงาน 7 หลัก', loginHint: 'รหัสเดียวกับ QC webpage · ใส่ทุกครั้งที่เปิดแอป', enter: 'เข้าสู่ระบบ', checking: 'กำลังตรวจ…',
@@ -411,6 +412,7 @@ const L = {
     gmOkT: '✓ GM {name} อนุมัติแล้ว', gmReweighed: 'GM ให้ชั่งใหม่ — ใส่น้ำหนักอีกครั้ง', lim: '≤{n}%'
   },
   en: {
+    badOrderFmt: 'Order format: use the loading format, e.g. KBT-1/M, IM/ABT016 or SCK{g}', orderGuess: ' · did you mean {s}?',
     stockAt: 'Packed as SCK on',
     pc: 'PC quality check', pcShort: 'Processing (PC)', pcSub: 'temperature after weighing · weight before/after trim', branch: 'Samut Prakan', steps: ['Lot', 'Check'],
     welcome: 'Welcome', loginSub: 'Enter your 7-digit staff ID', loginHint: 'Same ID as the QC webpage · every time the app opens', enter: 'Sign in', checking: 'Checking…',
@@ -442,6 +444,7 @@ const L = {
     gmOkT: '✓ Approved by GM {name}', gmReweighed: 'GM ordered a re-weigh — enter the weight again', lim: '≤{n}%'
   },
   my: {
+    badOrderFmt: 'Order ပုံစံ — KBT-1/M, IM/ABT016 သို့ SCK{g}', orderGuess: ' · {s} ?',
     stockAt: 'SCK ထုပ်ပိုး',
     pc: 'PC အရည်အသွေး စစ်ဆေး', pcShort: 'PC', pcSub: 'ချိန်ပြီး အပူချိန် · ခုတ်ပြင် အလေးချိန်', branch: 'Samut Prakan', steps: ['Lot', 'စစ်'],
     welcome: 'ကြိုဆိုပါသည်', loginSub: 'ဝန်ထမ်း နံပါတ် ၇ လုံး', loginHint: 'QC webpage နှင့် နံပါတ်တူ · ဖွင့်တိုင်း ထည့်ပါ', enter: 'ဝင်ရန်', checking: 'စစ်နေသည်…',
@@ -564,6 +567,11 @@ const nextWeightPad = (c) => (!c.before && !c.bRm ? { kind: 'gb' } : !c.after ? 
 /** ORDER / CODE: Latin capitals, Thai, digits, spaces and - / . ( ) # & + (max 40) — words such as BULK or ขายส่ง are fine (Sal, 11 Nov 2026). Same rule as the server */
 const orderChars = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9\u0E00-\u0E7F ()#&+\/._-]/g, '').replace(/\s+/g, ' ').slice(0, 40);
 const cleanOrder = (v) => orderChars(v).trim();
+/** order names in the container-loading format (Sal, 7 Dec 2026): CUS-1/M · IM/ABT016 · or SCK — same rule as the server */
+const orderFmtOk = (o) => { o = cleanOrder(o); return isBulk(o) || /^[A-Z]{2,5}-\d{1,2}\/[A-Z]{1,2}$/.test(o) || /^IM\/[A-Z]{2,5}\d{2,4}$/.test(o); };
+/** a likely meaning for an old-style order: KBT/13 → KBT-1/M · KOL12/L → KOL-1/L (shown as a hint, never changed by itself) */
+const orderGuess = (o) => { o = cleanOrder(o); let m = /^([A-Z]{2,5})\s*\/\s*(\d{1,2})$/.exec(o); if (m && +m[2] >= 1 && +m[2] <= 26) return m[1] + '-1/' + String.fromCharCode(64 + +m[2]);
+  m = /^([A-Z]{2,5})\s*-?\s*\d{0,2}\s*\/\s*([A-Z])$/.exec(o); if (m) return m[1] + '-1/' + m[2]; return ''; };
 /** the RM line this check is on (from the lots list on the phone), or null */
 function lineOf(c) {
   const got = c && c.rmId && S.lots[c.rmDate];
@@ -653,6 +661,7 @@ function evalCheck(c) {
   if (vals[0] === null) why.push(t().needT1);
   if (!cleanOrder(c.order)) why.push(t().needOrder);
   else if (c.bulkFrom && isBulk(c.order)) why.push(t().needRealOrder);
+  else if (!orderFmtOk(c.order)) why.push(fmt(t().badOrderFmt, { g: orderGuess(c.order) ? fmt(t().orderGuess, { s: orderGuess(c.order) }) : '' }));
   if (!(b > 0) || !(a > 0)) why.push(t().needW); else if (a > top) why.push(t().afterBig);
   if (warm && !c.fix) why.push(t().needFix);
   if (c.fm !== 'ok' && c.fm !== 'bad') why.push(t().needFm);
